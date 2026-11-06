@@ -7,7 +7,8 @@ const collectionFormats: Record<string, string> = {
   'tokyo': 'jpg',
   'new-zealand': 'jpg',
   'iceland': 'jpg',
-  'urban-portraits': 'jpg'
+  'urban-portraits': 'jpg',
+  'harvest': 'jpg'
 } as const
 
 // Collection folder name mapping (for case sensitivity)
@@ -17,11 +18,15 @@ const collectionFolders: Record<string, string> = {
   'tokyo': 'Tokyo',
   'new-zealand': 'new zealand',
   'iceland': 'Iceland',
-  'urban-portraits': 'Urban Portraits'
+  'urban-portraits': 'Urban Portraits',
+  'harvest': 'Harvest'
 } as const
 
 // Collection image counts and formats
-const collectionImages: Record<string, { count: number; formats: string[] }> = {
+const collectionImages: Record<
+  string,
+  { count: number; formats: string[]; ratios?: { width: number; height: number }[] }
+> = {
   'bali': { 
     count: 16,
     formats: ['jpeg', 'jpg']
@@ -45,7 +50,16 @@ const collectionImages: Record<string, { count: number; formats: string[] }> = {
   'urban-portraits': { 
     count: 16,
     formats: ['jpg']
-  }
+  },
+  // 真实尺寸覆盖：这组是竖拍手机照(9:16)，不能套用默认的轮转比例
+  'harvest': {
+    count: 2,
+    formats: ['jpg'],
+    ratios: [
+      { width: 1080, height: 1919 },
+      { width: 1026, height: 1823 },
+    ],
+  },
 } as const
 
 // Common metadata for photos
@@ -80,7 +94,10 @@ function getCollectionImages(collectionSlug: string): Photo[] {
     const index = i + 1
     const format = collectionSlug === 'bali' && index >= 10 && index <= 15 ? 'jpg' : collectionFormats[collectionSlug]
     const imagePath = `/${folderName}/${collectionSlug}-${index}.${format}`
-    const dimensions = aspectRatios[index % aspectRatios.length]
+    // 若该相册声明了真实尺寸，优先使用；否则按 3:2 / 4:3 / 16:9 / 2:3 轮转
+    const dimensions: { width: number; height: number } =
+      (collectionInfo as { ratios?: { width: number; height: number }[] }).ratios?.[i] ??
+      aspectRatios[index % aspectRatios.length]
 
     return {
       id: `${collectionSlug}-${index}`,
@@ -173,6 +190,19 @@ const collections: Collection[] = [
     tags: ["Urban", "People", "Street"],
     featured: false,
     photos: getCollectionImages("urban-portraits"),
+  },
+  {
+    id: "7",
+    slug: "harvest",
+    title: "Harvest Season",
+    description: "Sun-dried corn and an afternoon in the courtyard",
+    fullDescription:
+      "An afternoon in a rural courtyard, where freshly harvested corn is spread out to dry in the sun. The work is slow and repetitive — spread, turn, gather — and the whole yard becomes a field of gold under a low autumn sun.",
+    coverImage: getCoverImagePath("Harvest"),
+    tags: ["Rural", "Documentary", "Everyday"],
+    featured: true,
+    highlight: true,
+    photos: getCollectionImages("harvest"),
   },
 ]
 

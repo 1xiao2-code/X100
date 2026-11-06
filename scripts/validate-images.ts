@@ -26,6 +26,10 @@ const collectionImages: Record<string, { count: number; formats: string[] }> = {
   'urban-portraits': { 
     count: 16,
     formats: ['jpg']
+  },
+  'harvest': {
+    count: 2,
+    formats: ['jpg']
   }
 }
 
@@ -36,7 +40,8 @@ const collectionFormats: Record<string, string> = {
   'tokyo': 'jpg',
   'new-zealand': 'jpg',
   'iceland': 'jpg',
-  'urban-portraits': 'jpg'
+  'urban-portraits': 'jpg',
+  'harvest': 'jpg'
 }
 
 // Collection folder name mapping (for case sensitivity)
@@ -46,7 +51,8 @@ const collectionFolders: Record<string, string> = {
   'tokyo': 'Tokyo',
   'new-zealand': 'new zealand',
   'iceland': 'Iceland',
-  'urban-portraits': 'Urban Portraits'
+  'urban-portraits': 'Urban Portraits',
+  'harvest': 'Harvest'
 }
 
 interface ValidationResult {

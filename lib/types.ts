@@ -56,6 +56,8 @@ export interface Collection {
   tags: string[]
   /** Whether the collection is featured on the homepage */
   featured: boolean
+  /** Whether the collection should be visually highlighted (full-width banner card) */
+  highlight?: boolean
   /** Array of photos in the collection */
   photos: Photo[]
 }
