@@ -1,14 +1,20 @@
 "use client"
 
 import { useRouter, useSearchParams } from "next/navigation"
-import { getAllTags } from "@/lib/collections"
+import { getTagsByCategory } from "@/lib/collections"
 import { motion } from "framer-motion"
 
 export default function TagFilters() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const currentTag = searchParams.get("tag") || ""
-  const tags = getAllTags()
+  const currentCategory = searchParams.get("category") || ""
+  // Narrow to the tags that actually occur inside the selected category, but
+  // always keep the currently selected tag visible so it can be un-selected.
+  const scoped = getTagsByCategory(currentCategory)
+  const tags = currentTag && !scoped.some((t) => t.toLowerCase() === currentTag.toLowerCase())
+    ? [currentTag, ...scoped]
+    : scoped
 
   const handleTagClick = (tag: string) => {
     const params = new URLSearchParams(searchParams.toString())
@@ -24,7 +30,7 @@ export default function TagFilters() {
 
   return (
     <motion.div
-      className="flex flex-wrap gap-2 justify-center"
+      className="w-full max-w-full flex gap-2 justify-start overflow-x-auto pb-1 md:flex-wrap md:justify-center md:overflow-visible"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
@@ -33,7 +39,7 @@ export default function TagFilters() {
         <motion.button
           key={tag}
           onClick={() => handleTagClick(tag)}
-          className={`px-3 py-1 rounded-full transition-colors text-md ${
+          className={`shrink-0 px-3 py-1 rounded-full transition-colors text-md ${
             currentTag === tag
               ? "bg-primary text-primary-foreground font-semibold hover:font-bold"
               : " bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-600 dark:text-gray-300 dark:hover:bg-gray-700"

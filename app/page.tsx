@@ -9,6 +9,7 @@ import Image from "next/image"
 import { HeroGalleryScroll } from "@/components/hero-gallery-scroll"
 import { DynamicFrame } from "@/components/dynamic-frame"
 import { LayoutGridDemo } from "@/components/layout-image-grid"
+import RotatingText from "@/components/rotating-text"
 
 export default function Home() {
   return (
@@ -31,7 +32,23 @@ export default function Home() {
             transition={{ duration: 0.6 }}
             viewport={{ once: true }}
           >
-            <h2 className="text-3xl md:text-4xl mb-6">The Art of Visual Storytelling</h2>
+            <h2 className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-2 text-3xl md:text-4xl">
+              <span>The Art of</span>
+              <RotatingText
+                texts={["Landscapes", "Portraits", "Street", "Stillness"]}
+                effect="slide"
+                direction="up"
+                highlight
+                highlightColor="#f59e0b"
+                rotationInterval={2400}
+                animatePresenceMode="sync"
+                pauseOnHover
+                staggerFrom="last"
+                staggerDuration={0.02}
+                splitLevelClassName="overflow-hidden pb-0.5 sm:pb-1"
+                mainClassName="text-rotate-inline"
+              />
+            </h2>
             <p className="text-primary-secondary mb-6">
               Every photograph tells a story, captures an emotion, and preserves a moment in time. My work focuses on
               finding beauty in both grand landscapes and subtle details.

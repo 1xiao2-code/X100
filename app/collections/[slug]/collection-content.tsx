@@ -2,7 +2,10 @@
 
 import Image from "next/image"
 import { PhotoGallery } from "@/components/photo-gallery"
+import { PhotoWheel } from "@/components/photo-wheel"
 import TagList from "@/components/tag-list"
+import CollectionEyebrow from "@/components/collection-eyebrow"
+import { getVisibleTags } from "@/lib/collections"
 import { motion } from "framer-motion"
 import type { Collection } from "@/lib/types"
 import { useEffect } from "react"
@@ -37,9 +40,14 @@ export function CollectionContent({ collection }: Props) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
         >
+          <CollectionEyebrow
+            category={collection.category}
+            year={collection.year}
+            className="justify-center mb-3"
+          />
           <h1 className="text-4xl md:text-5xl text-white mb-4">{collection.title}</h1>
           <p className="text-white/90 text-lg max-w-2xl mb-6">{collection.description}</p>
-          <TagList tags={collection.tags} variant="light" />
+          <TagList tags={getVisibleTags(collection)} variant="light" />
         </motion.div>
       </section>
 
@@ -56,6 +64,9 @@ export function CollectionContent({ collection }: Props) {
           </p>
         </div>
       </motion.section>
+
+      {/* Interactive photo wheel — opt-in per collection via `wheel: true` */}
+      {collection.wheel && <PhotoWheel photos={collection.photos} />}
 
       {/* Photo Gallery */}
       <section className="py-8 px-4 md:px-8 max-w-[90%] mx-auto mb-20">

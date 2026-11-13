@@ -4,16 +4,18 @@ import { useState, useEffect } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { ArrowRight } from "lucide-react"
-import { getAllCollections } from "@/lib/collections"
+import { getAllCollections, getVisibleTags } from "@/lib/collections"
 import { useSearchParams } from "next/navigation"
 import { motion } from "framer-motion"
 import { useShutterSound } from "./sound-effects"
+import CollectionEyebrow from "./collection-eyebrow"
 
 export default function CollectionGrid() {
   const collections = getAllCollections()
   const searchParams = useSearchParams()
   const searchQuery = searchParams.get("q") || ""
   const tagFilter = searchParams.get("tag") || ""
+  const categoryFilter = searchParams.get("category") || ""
   const { playShutterSound } = useShutterSound()
 
   const [filteredCollections, setFilteredCollections] = useState(collections)
@@ -21,12 +23,20 @@ export default function CollectionGrid() {
   useEffect(() => {
     let filtered = collections
 
+    // Apply category filter (coarse)
+    if (categoryFilter) {
+      filtered = filtered.filter(
+        (collection) => collection.category.toLowerCase() === categoryFilter.toLowerCase(),
+      )
+    }
+
     // Apply search filter
     if (searchQuery) {
       filtered = filtered.filter(
         (collection) =>
           collection.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
           collection.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          collection.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
           collection.tags.some((tag) => tag.toLowerCase().includes(searchQuery.toLowerCase())),
       )
     }
@@ -39,7 +49,7 @@ export default function CollectionGrid() {
     }
 
     setFilteredCollections(filtered)
-  }, [collections, searchQuery, tagFilter])
+  }, [collections, searchQuery, tagFilter, categoryFilter])
 
   if (filteredCollections.length === 0) {
     return (
@@ -92,7 +102,7 @@ export default function CollectionGrid() {
                       <span className="px-3 py-1 rounded-full text-xs bg-white/30 text-white backdrop-blur-sm">
                         Featured Collection
                       </span>
-                      {group[0].tags.map((tag) => (
+                      {getVisibleTags(group[0]).map((tag) => (
                         <span
                           key={tag}
                           className="px-3 py-1 rounded-full text-xs bg-white/20 text-white backdrop-blur-sm"
@@ -101,6 +111,11 @@ export default function CollectionGrid() {
                         </span>
                       ))}
                     </div>
+                    <CollectionEyebrow
+                      category={group[0].category}
+                      year={group[0].year}
+                      className="mb-2"
+                    />
                     <h3 className="text-3xl md:text-4xl text-white mb-3 group-hover:text-white/90 transition-colors">
                       {group[0].title}
                     </h3>
@@ -148,6 +163,11 @@ export default function CollectionGrid() {
 
                       {/* Content positioned at the bottom */}
                       <div className="absolute bottom-0 left-0 right-0 p-6 transform translate-y-0 group-hover:translate-y-0 transition-transform duration-300">
+                        <CollectionEyebrow
+                          category={collection.category}
+                          year={collection.year}
+                          className="mb-2"
+                        />
                         <h3 className="text-2xl text-white mb-2 group-hover:text-white/90 transition-colors">
                           {collection.title}
                         </h3>
@@ -156,7 +176,7 @@ export default function CollectionGrid() {
                         </p>
                         <div className="flex justify-between items-center">
                           <div className="flex flex-wrap gap-2">
-                            {collection.tags.map((tag) => (
+                            {getVisibleTags(collection).map((tag) => (
                               <span
                                 key={tag}
                                 className="px-2 py-1 rounded-full text-xs bg-white/20 text-white backdrop-blur-sm"

@@ -3,6 +3,7 @@
 import { Suspense } from "react"
 import Image from "next/image"
 import CollectionGrid from "@/components/collection-grid"
+import CategoryFilters from "@/components/category-filters"
 import TagFilters from "@/components/tag-filters"
 import Loading from "@/components/loading"
 import { motion } from "framer-motion"
@@ -36,14 +37,15 @@ export default function ShowcasePage() {
         </motion.div>
       </section>
 
-      {/* Tags - Centered */}
+      {/* Filters - two tiers: category (coarse) then tag (fine) */}
       <motion.section
         className="py-8 px-4 md:px-8 max-w-7xl mx-auto mt-10"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.5, delay: 0.3 }}
       >
-        <div className="flex justify-center mb-8">
+        <div className="flex flex-col items-center gap-4 mb-8">
+          <CategoryFilters />
           <TagFilters />
         </div>
       </motion.section>

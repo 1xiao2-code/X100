@@ -1,0 +1,73 @@
+"use client"
+
+import { useRouter, useSearchParams } from "next/navigation"
+import { getAllCategories, getTagsByCategory } from "@/lib/collections"
+import { motion } from "framer-motion"
+
+/**
+ * Primary filter row: one flat category per collection.
+ *
+ * Kept deliberately different from TagFilters — smaller count, uppercase,
+ * wider tracking, outline style — so the two rows read as two tiers instead of
+ * one long undifferentiated list of pills.
+ */
+export default function CategoryFilters() {
+  const router = useRouter()
+  const searchParams = useSearchParams()
+  const currentCategory = searchParams.get("category") || ""
+  const categories = getAllCategories()
+
+  const select = (category: string) => {
+    const params = new URLSearchParams(searchParams.toString())
+    const nextCategory = currentCategory === category ? "" : category
+
+    if (nextCategory) params.set("category", nextCategory)
+    else params.delete("category")
+
+    // A tag picked under one category can be meaningless under another
+    // (e.g. "Winter" when switching to Portrait) — drop it instead of showing
+    // an empty result grid the user can't explain.
+    const tag = params.get("tag")
+    if (tag) {
+      const allowed = getTagsByCategory(nextCategory)
+      if (!allowed.some((t) => t.toLowerCase() === tag.toLowerCase())) params.delete("tag")
+    }
+
+    const qs = params.toString()
+    router.push(qs ? `/showcase?${qs}` : "/showcase")
+  }
+
+  const options = [{ label: "All", value: "" }, ...categories.map((c) => ({ label: c, value: c }))]
+
+  return (
+    <motion.div
+      className="w-full max-w-full flex gap-2 justify-start overflow-x-auto pb-1 md:flex-wrap md:justify-center md:overflow-visible"
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5 }}
+    >
+      {options.map((option, index) => {
+        const active = currentCategory === option.value
+        return (
+          <motion.button
+            key={option.label}
+            onClick={() => select(option.value)}
+            aria-pressed={active}
+            className={`shrink-0 px-4 py-1.5 rounded-full text-xs uppercase tracking-[0.18em] transition-colors border ${
+              active
+                ? "bg-primary text-primary-foreground border-primary font-semibold"
+                : "border-gray-300 text-gray-600 hover:border-gray-400 hover:text-gray-900 dark:border-gray-600 dark:text-gray-300 dark:hover:text-white"
+            }`}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, delay: index * 0.05 }}
+            whileHover={{ scale: 1.04 }}
+            whileTap={{ scale: 0.96 }}
+          >
+            {option.label}
+          </motion.button>
+        )
+      })}
+    </motion.div>
+  )
+}

@@ -3,10 +3,11 @@
 import Link from "next/link"
 import Image from "next/image"
 import { ArrowRight } from "lucide-react"
-import { getFeaturedCollections } from "@/lib/collections"
+import { getFeaturedCollections, getVisibleTags } from "@/lib/collections"
 import { motion } from "framer-motion"
 import { useShutterSound } from "./sound-effects"
 import { cn } from "@/lib/utils"
+import CollectionEyebrow from "./collection-eyebrow"
 
 export default function FeaturedCollections() {
   const collections = getFeaturedCollections()
@@ -76,6 +77,12 @@ export default function FeaturedCollections() {
                     isHighlight ? "p-6 md:p-10 max-w-2xl" : "p-6"
                   )}
                 >
+                  <CollectionEyebrow
+                    category={collection.category}
+                    year={collection.year}
+                    tone={isHighlight ? "amber" : "light"}
+                    className="mb-2"
+                  />
                   <h3
                     className={cn(
                       "text-white mb-2 group-hover:text-white/90 transition-colors",
@@ -94,7 +101,7 @@ export default function FeaturedCollections() {
                   </p>
                   <div className={cn("flex items-center gap-3", isHighlight ? "" : "justify-between")}>
                     <div className="flex flex-wrap gap-2">
-                      {collection.tags.map((tag) => (
+                      {getVisibleTags(collection).map((tag) => (
                         <span
                           key={tag}
                           className={cn(

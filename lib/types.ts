@@ -37,6 +37,18 @@ export interface PhotoMetadata {
 }
 
 /**
+ * Top-level categories a collection can belong to.
+ * Deliberately a subset of the existing tag vocabulary so the two tiers
+ * speak the same language instead of inventing new words.
+ */
+export type CollectionCategory =
+  | "Landscape"
+  | "Urban"
+  | "Street"
+  | "Portrait"
+  | "Documentary"
+
+/**
  * Represents a photo collection
  */
 export interface Collection {
@@ -54,10 +66,20 @@ export interface Collection {
   coverImage: string
   /** Array of tags for categorization */
   tags: string[]
+  /**
+   * Single top-level category (one per collection). Distinct from `tags`:
+   * category answers "what kind of work is this", tags answer "what else is in it".
+   * Used for the primary filter row on /showcase.
+   */
+  category: CollectionCategory
+  /** Year the body of work belongs to. Omitted means "don't render a year". */
+  year?: number
   /** Whether the collection is featured on the homepage */
   featured: boolean
   /** Whether the collection should be visually highlighted (full-width banner card) */
   highlight?: boolean
+  /** Whether the collection page shows the interactive photo wheel above the gallery */
+  wheel?: boolean
   /** Array of photos in the collection */
   photos: Photo[]
 }
