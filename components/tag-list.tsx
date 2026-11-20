@@ -1,3 +1,5 @@
+import { tagLabel } from "@/lib/labels"
+
 export default function TagList({
   tags,
   variant = "dark",
@@ -16,7 +18,7 @@ export default function TagList({
               : "bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300"
           }`}
         >
-          {tag}
+          {tagLabel(tag)}
         </span>
       ))}
     </div>

@@ -4,6 +4,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { ArrowRight } from "lucide-react"
 import { getFeaturedCollections, getVisibleTags } from "@/lib/collections"
+import { tagLabel } from "@/lib/labels"
 import { motion } from "framer-motion"
 import { useShutterSound } from "./sound-effects"
 import { cn } from "@/lib/utils"
@@ -30,16 +31,16 @@ export default function FeaturedCollections() {
             <Link href={`/collections/${collection.slug}`} className="group block h-full" onClick={playShutterSound}>
               <div
                 className={cn(
-                  "relative h-full overflow-hidden bg-black rounded-lg",
+                  "relative h-full overflow-hidden bg-black",
                   isHighlight
-                    ? "ring-2 ring-amber-400/70 shadow-[0_0_60px_-14px_rgba(251,191,36,0.6)]"
-                    : "shadow-md"
+                    ? "ring-2 ring-[hsl(var(--neon-2)/0.7)] shadow-[0_0_60px_-14px_rgba(255,77,255,0.55)]"
+                    : "shadow-md border border-border"
                 )}
               >
                 {/* Image container with overlay */}
                 <div
                   className={cn(
-                    "relative w-full overflow-hidden",
+                    "photo-scan relative w-full overflow-hidden",
                     isHighlight ? "h-[280px] md:h-[420px]" : "h-80"
                   )}
                 >
@@ -63,9 +64,9 @@ export default function FeaturedCollections() {
 
                   {/* Highlight badge */}
                   {isHighlight && (
-                    <div className="absolute top-5 left-5 flex items-center gap-2 rounded-full bg-amber-400 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-black">
-                      <span className="h-1.5 w-1.5 rounded-full bg-black/70" />
-                      Personal Series
+                    <div className="absolute top-5 left-5 flex items-center gap-2 bg-neon-2 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-primary-foreground">
+                      <span className="h-1.5 w-1.5 bg-primary-foreground/70" />
+                      个人系列
                     </div>
                   )}
                 </div>
@@ -105,13 +106,13 @@ export default function FeaturedCollections() {
                         <span
                           key={tag}
                           className={cn(
-                            "px-2 py-1 rounded-full text-xs backdrop-blur-sm",
+                            "px-2 py-1 text-xs backdrop-blur-sm border",
                             isHighlight
-                              ? "bg-amber-400/20 text-amber-100 ring-1 ring-amber-300/30"
-                              : "bg-white/20 text-white"
+                              ? "bg-neon-2/20 text-neon-2 border-neon-2/30"
+                              : "bg-white/20 text-white border-white/20"
                           )}
                         >
-                          {tag}
+                          {tagLabel(tag)}
                         </span>
                       ))}
                     </div>
@@ -120,7 +121,7 @@ export default function FeaturedCollections() {
                       className={cn(
                         "shrink-0 transition-all duration-300",
                         isHighlight
-                          ? "text-amber-300 group-hover:translate-x-1"
+                          ? "text-neon-2 group-hover:translate-x-1"
                           : "text-white opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0"
                       )}
                     />

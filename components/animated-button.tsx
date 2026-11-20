@@ -57,9 +57,9 @@ export default function AnimatedButton({
   const variantStyles = {
     primary: "bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-secondary px-6 py-3",
     secondary:
-      "bg-white text-black hover:bg-white/90 dark:bg-gray-800 dark:text-white dark:hover:bg-gray/90 px-6 py-3",
+      "bg-secondary text-foreground hover:bg-secondary/90 dark:bg-gray-800 dark:text-white dark:hover:bg-gray/90 px-6 py-3",
     outline:
-      "border border-black bg-transparent text-primary hover:bg-primary-secondary hover:text-primary-secondary px-6 py-3",
+      "border-2 border-neon bg-transparent text-neon hover:bg-neon/10 hover:text-neon px-6 py-3",
   }
 
   const handleClick = () => {

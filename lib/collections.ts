@@ -151,10 +151,10 @@ const collections: Collection[] = [
   {
     id: "1",
     slug: "new-zealand",
-    title: "New Zealand Landscapes",
-    description: "Breathtaking landscapes from across New Zealand",
+    title: "新西兰：长白云之乡",
+    description: "从南阿尔卑斯到科罗曼德，一路的风景",
     fullDescription:
-      "New Zealand offers some of the most diverse and dramatic landscapes in the world. From the snow-capped Southern Alps to the pristine beaches of the Coromandel Peninsula, this collection captures the raw beauty and majesty of Aotearoa.",
+      "新西兰拥有世界上最丰富也最剧烈的地貌。从南阿尔卑斯山的雪线，到科罗曼德半岛未经修饰的海岸，这组照片拍的是 Aotearoa（长白云之乡）本身的体量，和它那种不声张的安静。",
     coverImage: getCoverImagePath("new zealand"),
     tags: ["Nature", "Landscape", "Mountains"],
     category: "Landscape",
@@ -165,10 +165,10 @@ const collections: Collection[] = [
   {
     id: "2",
     slug: "tokyo",
-    title: "Japan: Urban & Traditional",
-    description: "The contrast between modern and traditional Japan",
+    title: "日本：霓虹与古寺",
+    description: "现代与传统，常常就在同一条街上",
     fullDescription:
-      "Japan presents a fascinating juxtaposition of ultramodern urban environments and serene traditional settings. This collection explores the visual dialogue between Tokyo's neon-lit streets and the tranquil temples of Kyoto, capturing Japan's unique cultural identity.",
+      "日本把两种时间并置在一起：超现代的城市，和极安静的旧日场所。这组照片看的是它们之间的那道缝——东京霓虹照亮的街巷，京都光线很暗的寺院，以及这个国家在一条街上完成的转换。",
     coverImage: getCoverImagePath("Tokyo"),
     tags: ["Urban", "Culture", "Architecture"],
     category: "Urban",
@@ -179,10 +179,10 @@ const collections: Collection[] = [
   {
     id: "3",
     slug: "bali",
-    title: "Bali: Island of the Gods",
-    description: "Tropical paradise and cultural heritage of Bali",
+    title: "巴厘岛：众神之岛",
+    description: "梯田、庙宇，和岛上缓慢的日常",
     fullDescription:
-      "Known as the Island of the Gods, Bali captivates with its dramatic landscapes, vibrant cultural heritage, and spiritual atmosphere. This collection documents the island's terraced rice fields, ancient temples, pristine beaches, and the warmth of Balinese people.",
+      "巴厘岛被称作众神之岛。这组照片记录了岛上的梯田、古老的庙宇、海岸线，以及巴厘人日常里那种不着急的温度——它比风景本身更接近这座岛的样子。",
     coverImage: getCoverImagePath("Bali"),
     tags: ["Tropical", "Culture", "Nature"],
     category: "Landscape",
@@ -193,10 +193,10 @@ const collections: Collection[] = [
   {
     id: "4",
     slug: "iceland",
-    title: "Iceland: Land of Fire and Ice",
-    description: "Dramatic landscapes of Iceland",
+    title: "冰岛：冰与火之地",
+    description: "冰川、熔岩原，和头顶的极光",
     fullDescription:
-      "Iceland's otherworldly landscapes showcase nature's raw power and beauty. This collection captures the country's dramatic contrasts: steaming geothermal areas alongside massive glaciers, thundering waterfalls cutting through black lava fields, and the ethereal Northern Lights dancing above it all.",
+      "冰岛的地貌不太像地球上的东西。这组照片拍的是它最直接的对比：地热区冒着白汽，旁边就是巨大的冰川；瀑布切开黑色的熔岩原；而在这所有之上，极光在慢慢移动。",
     coverImage: getCoverImagePath("Iceland"),
     tags: ["Nature", "Landscape", "Winter"],
     category: "Landscape",
@@ -207,10 +207,10 @@ const collections: Collection[] = [
   {
     id: "5",
     slug: "morocco",
-    title: "Colors of Morocco",
-    description: "Vibrant markets, architecture, and desert landscapes",
+    title: "摩洛哥的颜色",
+    description: "老城、土堡，和撒哈拉的沙丘",
     fullDescription:
-      "Morocco is a feast for the senses, with its vibrant colors, intricate patterns, and diverse landscapes. This collection explores the bustling medinas, ancient kasbahs, vast Sahara dunes, and the rich cultural tapestry that makes Morocco so visually captivating.",
+      "摩洛哥是给感官准备的：颜色、纹样、光，全都不收敛。这组照片走的是老城的巷子、土黄色的古堡、撒哈拉的沙丘，以及把这些连起来的那层文化底色。",
     coverImage: getCoverImagePath("Morocco"),
     tags: ["Culture", "Desert", "Architecture"],
     category: "Urban",
@@ -221,10 +221,10 @@ const collections: Collection[] = [
   {
     id: "6",
     slug: "urban-portraits",
-    title: "Urban Portraits",
-    description: "Street photography and urban life around the world",
+    title: "城市肖像",
+    description: "街头的人，和城市给他们的表情",
     fullDescription:
-      "This collection focuses on the human element within urban environments. Through candid street photography and environmental portraits, it captures the diversity, energy, and stories of city dwellers across different cultures and metropolises around the world.",
+      "这组照片只关心城市里的人。用街拍和环境肖像的方式，记录不同城市、不同文化里，普通人在自己的街上是什么样子。",
     coverImage: getCoverImagePath("Urban Portraits"),
     tags: ["Urban", "People", "Street"],
     category: "Street",
@@ -235,10 +235,10 @@ const collections: Collection[] = [
   {
     id: "7",
     slug: "harvest",
-    title: "Harvest Season",
-    description: "Sun-dried corn and an afternoon in the courtyard",
+    title: "秋收",
+    description: "晒在院子里的玉米，和一个下午",
     fullDescription:
-      "An afternoon in a rural courtyard, where freshly harvested corn is spread out to dry in the sun. The work is slow and repetitive — spread, turn, gather — and the whole yard becomes a field of gold under a low autumn sun.",
+      "乡下院子里的一下午。刚收下来的玉米摊在太阳底下晒，活是慢的、重复的——摊开、翻面、收拢。整个院子在低斜的秋阳里变成一片金色。",
     coverImage: getCoverImagePath("Harvest"),
     tags: ["Rural", "Documentary", "Everyday"],
     category: "Documentary",
@@ -251,10 +251,10 @@ const collections: Collection[] = [
   {
     id: "8",
     slug: "little-ones",
-    title: "Little Ones",
-    description: "Portraits of the smallest people, in their own weather",
+    title: "小不点",
+    description: "最小的那些人，在他们自己的天气里",
     fullDescription:
-      "A study of babies and toddlers at eye level — the unfiltered expressions that last less than a second. Shot in soft natural light, mostly outdoors, where the world is still enormous and everything is worth a second look.",
+      "一组蹲下来拍的婴儿和幼儿。他们的表情只存在不到一秒，来不及摆，也来不及藏。全部用柔和的自然光，多数在户外——在那个世界里一切都还很大，什么都值得再看一眼。",
     coverImage: getCoverImagePath("Little Ones"),
     tags: ["Portrait", "Family", "Everyday"],
     category: "Portrait",

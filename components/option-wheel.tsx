@@ -74,7 +74,7 @@ const OptionWheel = ({
   items = DEFAULT_ITEMS,
   defaultSelected = 0,
   onChange,
-  activeColor = '#f59e0b',
+  activeColor = '#7df9ff',
   side = 'left',
   itemHeight,
   itemWidth = 208,
@@ -343,7 +343,7 @@ const OptionWheel = ({
       ref={rootRef}
       role="listbox"
       tabIndex={0}
-      aria-label="Photo wheel"
+      aria-label="照片轮盘"
       className={`option-wheel${side === 'right' ? ' option-wheel--right' : ''}${isDragging ? ' option-wheel--dragging' : ''}${className ? ` ${className}` : ''}`}
       style={
         {

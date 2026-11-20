@@ -33,13 +33,13 @@ export default function Home() {
             viewport={{ once: true }}
           >
             <h2 className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-2 text-3xl md:text-4xl">
-              <span>The Art of</span>
+              <span>我镜头里的</span>
               <RotatingText
-                texts={["Landscapes", "Portraits", "Street", "Stillness"]}
+                texts={["风光", "人像", "街头", "静物"]}
                 effect="slide"
                 direction="up"
                 highlight
-                highlightColor="#f59e0b"
+                highlightColor="#7df9ff"
                 rotationInterval={2400}
                 animatePresenceMode="sync"
                 pauseOnHover
@@ -49,19 +49,19 @@ export default function Home() {
                 mainClassName="text-rotate-inline"
               />
             </h2>
-            <p className="text-primary-secondary mb-6">
-              Every photograph tells a story, captures an emotion, and preserves a moment in time. My work focuses on
-              finding beauty in both grand landscapes and subtle details.
+            <p className="text-foreground mb-6">
+              每张照片都在讲一件事，留住一种情绪，把一段时间固定下来。我做的事情很简单：在宏大的风景和很小的局部里，
+              同时找那个值得按快门的瞬间。
             </p>
-            <p className="text-primary-secondary mb-8">
-              Explore my collections from around the world, each with its own unique perspective and narrative.
+            <p className="text-foreground mb-8">
+              下面这些相册来自不同的地方，各有各的讲法。
             </p>
             <AnimatedButton href="/about" variant="outline" icon={<ArrowRight size={16} />}>
-              Learn More About The Journey
+              了解这趟旅程
             </AnimatedButton>
           </motion.div>
           <motion.div
-            className="relative h-[500px] rounded-2xl overflow-hidden"
+            className="photo-scan relative h-[500px] overflow-hidden"
             initial={{ opacity: 0, x: 20 }}
             whileInView={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
@@ -69,7 +69,7 @@ export default function Home() {
           >
             <Image
               src="/Morocco/morocco-9.webp?height=1000&width=800"
-              alt="Photographer at work"
+              alt="工作中的摄影师"
               fill
               className="object-cover"
             />
@@ -92,12 +92,12 @@ export default function Home() {
           transition={{ duration: 0.6 }}
           viewport={{ once: true }}
         >
-          <h2 className="text-primary text-3xl md:text-4xl mb-6">Collaborate?</h2>
-          <p className="text-primary max-w-2xl mx-auto mb-8">
-            Whether you're looking for prints, licensing, or a custom photography project, feel free to get in touch.
+          <h2 className="text-primary text-3xl md:text-4xl mb-6">一起拍点什么？</h2>
+          <p className="text-foreground max-w-2xl mx-auto mb-8">
+            无论是想收藏冲印、购买授权，还是有一个具体的拍摄计划，都可以直接找我。
           </p>
           <AnimatedButton href="/contact" variant="primary" icon={<ArrowRight size={18} />}>
-            Get in Touch
+            联系我
           </AnimatedButton>
         </motion.div>
       </section>
@@ -112,10 +112,8 @@ export default function Home() {
             transition={{ duration: 0.6 }}
             viewport={{ once: true }}
           >
-            <h2 className="text-primary text-3xl md:text-4xl mb-4">Featured Collections</h2>
-            <p className="text-primary max-w-2xl mx-auto">
-              Explore some of my most popular photography collections from around the world
-            </p>
+            <h2 className="text-primary text-3xl md:text-4xl mb-4">精选相册</h2>
+            <p className="text-foreground max-w-2xl mx-auto">挑了几组最常被翻开的。</p>
           </motion.div>
           <FeaturedCollections />
           <motion.div
@@ -126,7 +124,7 @@ export default function Home() {
             viewport={{ once: true }}
           >
             <AnimatedButton href="/showcase" variant="primary" icon={<ArrowRight size={18} />}>
-              View All Collections
+              查看全部相册
             </AnimatedButton>
           </motion.div>
         </div>

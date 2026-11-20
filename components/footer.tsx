@@ -28,13 +28,12 @@ export default function Footer() {
         >
           <div className="flex items-center gap-3 mb-4">
             {/* <Logo /> */}
-            <Link href="/" className="font-old-london text-2xl font-bold inline-block text-foreground">
+            <Link href="/" className="font-pixel text-xl font-bold inline-block text-neon tracking-widest">
               X100
             </Link>
           </div>
           <p className="text-muted-foreground max-w-md mb-6 max-w-xs">
-            Capturing moments and telling stories through the lens. Professional photography services for all your
-            needs.
+            用镜头留住瞬间，也讲出背后的故事。承接各类摄影委托。
           </p>
           <div className="flex space-x-4 items-center">
             <motion.a
@@ -113,21 +112,21 @@ export default function Footer() {
           transition={{ duration: 0.6 }}
           viewport={{ once: true }}
         >
-          <h3 className="section-title text-2xl mb-4">Quick Links</h3>
+          <h3 className="section-title text-2xl mb-4">快速导航</h3>
           <ul className="space-y-2">
             <li>
               <Link href="/showcase" className="text-muted-foreground hover:text-primary transition-colors">
-                Showcase
+                相册
               </Link>
             </li>
             <li>
               <Link href="/about" className="text-muted-foreground hover:text-primary transition-colors">
-                About
+                关于
               </Link>
             </li>
             <li>
               <Link href="/contact" className="text-muted-foreground hover:text-primary transition-colors">
-                Contact
+                联系
               </Link>
             </li>
           </ul>
@@ -139,12 +138,12 @@ export default function Footer() {
           transition={{ duration: 0.6 }}
           viewport={{ once: true }}
         >
-          <h3 className="section-title text-2xl mb-4">Contact</h3>
+          <h3 className="section-title text-2xl mb-4">联系方式</h3>
           <ul className="space-y-2 text-muted-foreground">
-            <h4 className="text-primary">Email</h4>
+            <h4 className="text-primary">邮箱</h4>
             <a href="mailto:contact@x100.com"><li>contact@x100.com</li></a> 
             {/* <li>Phone: +1 (555) 123-4567</li> */}
-            <h4 className="text-primary">Location</h4>
+            <h4 className="text-primary">所在</h4>
             <li>39.1569° S, 175.6321° E</li>
           </ul>
         </motion.div>
@@ -159,7 +158,7 @@ export default function Footer() {
           viewport={{ once: true }}
         >
           © {new Date().getFullYear()} <Link href="https://travislord.xyz" target="_blank"
-                rel="noopener noreferrer" className="hover:text-primary transition-colors">TL</Link>. All rights reserved. 🕸️
+                rel="noopener noreferrer" className="hover:text-primary transition-colors">TL</Link>　保留所有权利。
         </motion.p>
       </div>
     </motion.footer>

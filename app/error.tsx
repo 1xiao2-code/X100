@@ -25,9 +25,9 @@ export default function Error({
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
       >
-        <h2 className="text-3xl md:text-4xl mb-4">Something went wrong</h2>
+        <h2 className="text-3xl md:text-4xl mb-4">出了点问题</h2>
         <p className="text-muted-foreground mb-8 max-w-md mx-auto">
-          We apologize for the inconvenience. Please try again or return to the homepage.
+          抱歉，这个页面没能加载出来。可以重试一次，或者回首页。
         </p>
         <div className="flex flex-col md:flex-row gap-4 justify-center">
           <AnimatedButton
@@ -35,14 +35,14 @@ export default function Error({
             variant="outline"
             icon={<ArrowLeft size={16} />}
           >
-            Try again
+            重试
           </AnimatedButton>
           <AnimatedButton
             href="/"
             variant="outline"
             icon={<ArrowLeft size={16} />}
           >
-            Return Home
+            回到首页
           </AnimatedButton>
         </div>
       </motion.div>

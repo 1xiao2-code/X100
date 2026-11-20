@@ -14,11 +14,11 @@ type Card = {
 const SkeletonOne = () => {
   return (
     <div>
-      <p className="font-oldLondon font-bold md:text-4xl text-xl text-white">
-        Tokyo Nights
+      <p className="font-bold md:text-3xl text-xl text-white">
+        东京的夜
       </p>
       <p className="font-normal text-base my-4 max-w-lg text-neutral-200">
-        Exploring the vibrant nightlife and neon-lit streets of Tokyo's urban landscape.
+        从霓虹照亮的街巷里，看这座城市真正醒着的时段。
       </p>
     </div>
   );
@@ -27,11 +27,11 @@ const SkeletonOne = () => {
 const SkeletonTwo = () => {
   return (
     <div>
-      <p className="font-oldLondon font-bold md:text-4xl text-xl text-white">
-        Urban Portraits
+      <p className="font-bold md:text-3xl text-xl text-white">
+        城市肖像
       </p>
       <p className="font-normal text-base my-4 max-w-lg text-neutral-200">
-        Capturing the essence of city life through intimate street photography and urban portraiture.
+        用近距离的街拍和环境肖像，抓住城市生活的那点底色。
       </p>
     </div>
   );
@@ -40,11 +40,11 @@ const SkeletonTwo = () => {
 const SkeletonThree = () => {
   return (
     <div>
-      <p className="font-oldLondon font-bold md:text-4xl text-xl text-white">
-        New Zealand
+      <p className="font-bold md:text-3xl text-xl text-white">
+        新西兰
       </p>
       <p className="font-normal text-base my-4 max-w-lg text-neutral-200">
-        Documenting the raw beauty and untamed wilderness of New Zealand's landscapes.
+        记录这片土地未经修饰的地貌，和它自带的荒。
       </p>
     </div>
   );
@@ -53,11 +53,11 @@ const SkeletonThree = () => {
 const SkeletonFour = () => {
   return (
     <div>
-      <p className="font-oldLondon font-bold md:text-4xl text-xl text-white">
-        Iceland
+      <p className="font-bold md:text-3xl text-xl text-white">
+        冰岛
       </p>
       <p className="font-normal text-base my-4 max-w-lg text-neutral-200">
-        Capturing the ethereal beauty of Iceland's dramatic landscapes and natural wonders.
+        冰川、熔岩原、火山的痕迹，都在这几句话之外。
       </p>
     </div>
   );
@@ -114,10 +114,10 @@ export const LayoutGrid = ({ cards }: { cards: Card[] }) => {
               card.className,
               "relative overflow-hidden",
               selected?.id === card.id
-                ? "rounded-3xl cursor-pointer absolute inset-0 h-1/2 w-full md:w-1/2 m-auto z-50 flex justify-center items-center flex-wrap flex-col"
+                ? "rounded-none cursor-pointer absolute inset-0 h-1/2 w-full md:w-1/2 m-auto z-50 flex justify-center items-center flex-wrap flex-col"
                 : lastSelected?.id === card.id
-                ? "z-40 bg-white rounded-3xl h-full w-full"
-                : "bg-white rounded-3xl h-full w-full"
+                ? "z-40 bg-card h-full w-full border border-border"
+                : "bg-card h-full w-full border border-border"
             )}
             layoutId={`card-${card.id}`}
           >
@@ -148,14 +148,14 @@ const ImageComponent = ({ card }: { card: Card }) => {
       className={cn(
         "object-cover object-top absolute inset-0 h-full w-full transition duration-200"
       )}
-      alt="thumbnail"
+      alt="缩略图"
     />
   );
 };
 
 const SelectedCard = ({ selected }: { selected: Card | null }) => {
   return (
-    <div className="bg-transparent h-full w-full flex flex-col justify-end rounded-3xl shadow-2xl relative z-[60]">
+    <div className="bg-transparent h-full w-full flex flex-col justify-end rounded-none shadow-2xl relative z-[60]">
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 0.6 }}

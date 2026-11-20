@@ -9,10 +9,10 @@ import { ThemeToggle } from "./theme-toggle"
 import Logo from "./logo"
 
 const navigation = [
-  { name: "Home", href: "/" },
-  { name: "Showcase", href: "/showcase" },
-  { name: "About", href: "/about" },
-  { name: "Contact", href: "/contact" },
+  { name: "首页", href: "/" },
+  { name: "相册", href: "/showcase" },
+  { name: "关于", href: "/about" },
+  { name: "联系", href: "/contact" },
 ]
 
 export default function Header() {
@@ -72,8 +72,8 @@ export default function Header() {
             {/* <Logo /> */}
             <Link
               href="/"
-              className={`font-old-london p-3 text-2xl  duration-300w-10 h-10 flex items-center justify-center rounded-full bg-background/90 text-primary transition-colors ${
-                isScrolled || pathname !== "/" ? "text-primary" : "text-primary"
+              className={`font-pixel p-3 text-xl tracking-widest duration-300 w-14 h-10 flex items-center justify-center bg-background/90 text-neon transition-colors border-2 border-neon shadow-[0_0_12px_-2px_hsl(var(--neon)/0.7)] ${
+                isScrolled || pathname !== "/" ? "text-neon" : "text-neon"
               }`}
             >
               X100
@@ -82,7 +82,7 @@ export default function Header() {
         
 
           {/* Desktop Navigation - Centered */}
-          <nav className="hidden md:flex absolute left-1/2 transform -translate-x-1/2 space-x-8 items-center p-3 text-2xl  duration-300w-10 h-10 flex items-center justify-center rounded-full bg-background/90 text-primary transition-colors">
+          <nav className="hidden md:flex absolute left-1/2 transform -translate-x-1/2 space-x-8 items-center p-2 h-10 flex items-center justify-center bg-background/90 text-primary transition-colors border border-border">
             {navigation.map((item) => (
               <Link
                 key={item.name}
@@ -111,7 +111,7 @@ export default function Header() {
               className={`${isScrolled || pathname !== "/" ? "text-primary" : "text-primary"} p-2`}
               onClick={() => setIsMenuOpen(true)}
             >
-              <span className="sr-only">Open menu</span>
+              <span className="sr-only">打开菜单</span>
               <Menu className="h-6 w-6" aria-hidden="true" />
             </motion.button>
           </div>
@@ -126,7 +126,7 @@ export default function Header() {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: "100%" }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            className="fixed inset-0 z-[100] bg-primary-foreground backdrop-blur-lg flex flex-col min-h-screen rounded-3xl border-border border-[1px] "
+            className="fixed inset-0 z-[100] bg-background backdrop-blur-lg flex flex-col min-h-screen border-2 border-neon "
           >
             <div className="p-4 flex justify-end">
               <motion.button
@@ -135,7 +135,7 @@ export default function Header() {
                 className="text-foreground p-2"
                 onClick={() => setIsMenuOpen(false)}
               >
-                <span className="sr-only">Close menu</span>
+                <span className="sr-only">关闭菜单</span>
                 <X className="h-6 w-6" aria-hidden="true" />
               </motion.button>
             </div>
@@ -144,8 +144,8 @@ export default function Header() {
                 <Link
                   key={item.name}
                   href={item.href}
-                  className={`block px-4 py-3 text-3xl font-old-london ${
-                    pathname === item.href ? "text-primary font-medium" : "text-foreground hover:text-primary/80"
+                  className={`block px-4 py-3 text-3xl font-pixel ${
+                    pathname === item.href ? "text-neon font-medium" : "text-foreground hover:text-neon"
                   }`}
                   onClick={() => setIsMenuOpen(false)}
                 >

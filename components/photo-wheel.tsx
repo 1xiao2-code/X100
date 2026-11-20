@@ -42,7 +42,7 @@ export function PhotoWheel({ photos }: { photos: Photo[] }) {
   return (
     <section id="photo-wheel" className="max-w-7xl mx-auto px-4 md:px-8 pb-24">
       <div className="mb-8 flex items-baseline justify-between gap-4">
-        <h2 className="text-2xl md:text-3xl">Browse the set</h2>
+        <h2 className="text-2xl md:text-3xl">逐张看这组</h2>
         <p className="text-xs tracking-[0.18em] text-primary-secondary">
           <span className="text-primary">{String(safeIndex + 1).padStart(2, '0')}</span>
           <span className="mx-1 opacity-40">/</span>
@@ -52,7 +52,7 @@ export function PhotoWheel({ photos }: { photos: Photo[] }) {
 
       <div className="grid items-center gap-8 md:grid-cols-[minmax(0,330px)_1fr] md:gap-10">
         {/* Large preview */}
-        <div className="relative order-1 w-full overflow-hidden rounded-2xl bg-black/[0.04] dark:bg-white/[0.05] md:order-2">
+        <div className="photo-scan relative order-1 w-full overflow-hidden border-2 border-neon bg-black/[0.04] shadow-[0_0_16px_-4px_hsl(var(--neon)/0.5)] dark:bg-white/[0.05] md:order-2">
           <div className="relative aspect-[3/2] w-full">
             <AnimatePresence mode="wait">
               <motion.div
@@ -65,7 +65,7 @@ export function PhotoWheel({ photos }: { photos: Photo[] }) {
               >
                 <Image
                   src={current.src}
-                  alt={current.alt || 'Photograph'}
+                  alt={current.alt || '照片'}
                   fill
                   className="object-contain"
                   sizes="(max-width: 767px) 100vw, 60vw"
@@ -82,7 +82,7 @@ export function PhotoWheel({ photos }: { photos: Photo[] }) {
           <OptionWheel
             items={valid.map((photo, i) => ({
               src: photo.src,
-              alt: photo.alt || `Photo ${i + 1}`,
+              alt: photo.alt || `第 ${i + 1} 张`, 
             }))}
             defaultSelected={0}
             onChange={(nextIndex) => setIndex(nextIndex)}
@@ -95,7 +95,7 @@ export function PhotoWheel({ photos }: { photos: Photo[] }) {
             blur={1.6}
             fade={0.22}
             smoothing={260}
-            activeColor="#f59e0b"
+            activeColor="#7df9ff"
             side="left"
             loop={false}
             draggable
@@ -104,7 +104,7 @@ export function PhotoWheel({ photos }: { photos: Photo[] }) {
       </div>
 
       <p className="mt-6 text-sm text-primary-secondary">
-        Scroll, drag or use the arrow keys over the thumbnails to change the selected frame.
+        在缩略图上滚动、拖动，或用方向键换一张。
       </p>
     </section>
   )

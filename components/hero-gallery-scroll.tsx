@@ -22,7 +22,7 @@ export function HeroGalleryScroll() {
         {IMAGES.map((imageUrl, index) => (
           <BentoCell
             key={index}
-            className="overflow-hidden rounded-3xl shadow-xl"
+            className="overflow-hidden shadow-xl"
           >
             <img
               className="size-full object-cover object-center"
@@ -33,9 +33,12 @@ export function HeroGalleryScroll() {
         ))}
       </BentoGrid>
 
+      {/* 赛博扫描线叠加层：让首屏有终端感，照片保持清晰 */}
+      <div className="scanlines pointer-events-none absolute inset-0 z-[5]" aria-hidden="true" />
+
       <ContainerScale className="relative z-10 text-center">
         <motion.h1
-          className="max-w-xl text-5xl tracking-tighter text-primary text-backdrop-invert"
+          className="max-w-xl text-6xl font-pixel tracking-widest text-neon [text-shadow:0_0_20px_hsl(var(--neon)/0.8),0_0_40px_hsl(var(--neon)/0.4)]"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.3 }}
@@ -43,12 +46,12 @@ export function HeroGalleryScroll() {
           X100
         </motion.h1>
         <motion.p
-          className="my-6 max-w-xl text-primary "
+          className="my-6 max-w-xl text-foreground "
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.4 }}
         >
-           A Next.js portfolio for professional photographers, designed to flawlessly showcase powerful visual stories.        </motion.p>
+           一个摄影作品集。照片本身说得比文字清楚。        </motion.p>
         <div className="flex items-center flex-col md:flex-row justify-center gap-4">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -56,7 +59,7 @@ export function HeroGalleryScroll() {
             transition={{ duration: 0.6, delay: 0.5 }}
           >
             <AnimatedButton href="/showcase" variant="outline" icon={<ArrowRight size={16} />}>
-              Showcase
+              浏览相册
             </AnimatedButton>
           </motion.div>
           <motion.div
@@ -65,7 +68,7 @@ export function HeroGalleryScroll() {
             transition={{ duration: 0.6, delay: 0.6 }}
           >
             <AnimatedButton href="/about" variant="outline" icon={<ArrowRight size={16} />}>
-              About
+              关于我
             </AnimatedButton>
           </motion.div>
         </div>

@@ -16,10 +16,10 @@ export default function ContactPage() {
       <div className="header-height"></div> */}
 
        {/* Hero Section */}
-      <section className="relative h-[50vh] w-full">
+      <section className="photo-scan relative h-[50vh] w-full">
         <Image
           src="/new zealand/new-zealand-17.jpg?height=800&width=1920"
-          alt="Contact X100"
+          alt="联系 X100"
           fill
           priority
           className="object-cover"
@@ -31,8 +31,8 @@ export default function ContactPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
         >
-          <h1 className="text-4xl md:text-5xl text-white mb-4">Contact</h1>
-          <p className="text-white/90 text-lg max-w-2xl">Part of your vision</p>
+          <h1 className="text-4xl md:text-5xl text-white mb-4">联系</h1>
+          <p className="text-white/90 text-lg max-w-2xl">成为你计划的一部分</p>
         </motion.div>
       </section>
 
@@ -44,9 +44,9 @@ export default function ContactPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
-            <h1 className="text-4xl md:text-5xl mb-6">Get in Touch</h1>
-            <p className="text-primary/60 mb-8 max-w-md">
-              I'm always open to discussing new projects, creative ideas or opportunities to be part of your vision.
+            <h1 className="text-4xl md:text-5xl mb-6">说点什么</h1>
+            <p className="text-foreground/80 mb-8 max-w-md">
+              如果有新的项目、还没成形的想法，或者你想让我参与你的计划，随时可以聊。
             </p>
 
             <motion.div
@@ -67,12 +67,12 @@ export default function ContactPage() {
               {[
                 {
                   icon: <Mail className="text-primary mt-1" size={20} />,
-                  title: "Email",
+                  title: "邮箱",
                   content: "contact@x100.com",
                 },
                 {
                   icon: <MapPin className="text-primary mt-1" size={20} />,
-                  title: "Location",
+                  title: "所在",
                   content: "31.9514° S, 115.8617° E",
                 },
               ].map((item) => (
@@ -87,7 +87,7 @@ export default function ContactPage() {
                   {item.icon}
                   <div>
                     <h3 className="font-medium">{item.title}</h3>
-                    <p className="text-primary/60">{item.content}</p>
+                    <p className="text-foreground/80">{item.content}</p>
                   </div>
                 </motion.div>
               ))}
@@ -98,7 +98,7 @@ export default function ContactPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.6 }}
             >
-              <h3 className="text-xl mb-4">Keep Up To Date</h3>
+              <h3 className="text-xl mb-4">最近的动态</h3>
               <div className="flex flex-wrap gap-1">
                 {[
                   { icon: <Instagram size={26} />, label: "Instagram", href: "https://github.com/lilxyzz" },
@@ -126,12 +126,12 @@ export default function ContactPage() {
           </motion.div>
 
           <motion.div
-            className="bg-primary dark:bg-primary-foreground p-8 rounded-2xl shadow-sm border border-border"
+            className="bg-card text-foreground p-8 border-2 border-neon shadow-[0_0_24px_-8px_hsl(var(--neon)/0.5)]"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
           >
-            <h2 className="text-2xl mb-6">Send a Message</h2>
+            <h2 className="text-2xl mb-6">给我留言</h2>
             <ContactForm />
           </motion.div>
         </div>
@@ -147,30 +147,26 @@ export default function ContactPage() {
             transition={{ duration: 0.5 }}
             viewport={{ once: true }}
           >
-            Frequently Asked Questions
+            常见问题
           </motion.h2>
 
           <div className="space-y-8">
             {[
               {
-                question: "Do you offer prints of your photographs?",
-                answer:
-                  "Yes, most of my photographs are available as fine art prints. You can inquire about specific images through the contact form.",
+                question: "你的照片可以做成冲印吗？",
+                answer: "可以，大部分照片都提供艺术微喷。看中哪一张，用下面的表单告诉我就行。",
               },
               {
-                question: "Are you available for commercial photography?",
-                answer:
-                  "Absolutely. I work with brands and publications on commercial projects. Please reach out with details about your project for a custom quote.",
+                question: "接商业拍摄吗？",
+                answer: "接。品牌和媒体项目都做过。把项目的时间、用途和大致规模告诉我，我给你一个报价。",
               },
               {
-                question: "Do you offer photography workshops?",
-                answer:
-                  "Yes, I regularly host workshops both in-person and online. Join my newsletter to be notified when new workshop dates are announced.",
+                question: "有摄影课或工作坊吗？",
+                answer: "有，线下线上都开。新的场次一般会先发出来，可以留意这边的更新。",
               },
               {
-                question: "Can I license your photos for my website/publication?",
-                answer:
-                  "Yes, licensing options are available for both digital and print use. Please contact me with details about your intended use for licensing information.",
+                question: "可以用在你的网站或刊物上吗？",
+                answer: "可以，数字和印刷两种授权都有。告诉我具体用途和投放范围，我这边给授权条款。",
               },
             ].map((item, index) => (
               <motion.div
@@ -181,7 +177,7 @@ export default function ContactPage() {
                 viewport={{ once: true }}
               >
                 <h3 className="font-medium text-xl mb-2">{item.question}</h3>
-                <p className="text-primary/60">{item.answer}</p>
+                <p className="text-foreground/80">{item.answer}</p>
               </motion.div>
             ))}
           </div>
@@ -198,10 +194,8 @@ export default function ContactPage() {
             transition={{ duration: 0.6 }}
             viewport={{ once: true }}
           >
-            <h2 className="text-3xl md:text-4xl mb-4">Featured Collections</h2>
-            <p className="text-primary max-w-2xl mx-auto">
-              Explore some of my most popular photography collections from around the world
-            </p>
+            <h2 className="text-3xl md:text-4xl mb-4">精选相册</h2>
+            <p className="text-foreground max-w-2xl mx-auto">挑了几组最常被翻开的。</p>
           </motion.div>
           <FeaturedCollections />
           <motion.div
@@ -212,7 +206,7 @@ export default function ContactPage() {
             viewport={{ once: true }}
           >
             <AnimatedButton href="/showcase" variant="primary" icon={<ArrowRight size={18} />}>
-              View All Collections
+              查看全部相册
             </AnimatedButton>
           </motion.div>
         </div>

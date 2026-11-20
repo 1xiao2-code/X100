@@ -25,7 +25,7 @@ export function CollectionContent({ collection }: Props) {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="relative h-[50vh] w-full">
+      <section className="photo-scan relative h-[50vh] w-full">
         <Image
           src={collection.coverImage || "/Morocco/morocco-8.webp?height=800&width=1920"}
           alt={collection.title}
@@ -59,7 +59,7 @@ export function CollectionContent({ collection }: Props) {
         transition={{ duration: 0.5, delay: 0.3 }}
       >
         <div className="prose max-w-none dark:prose-invert">
-          <p className="text-lg text-primary leading-relaxed">
+          <p className="text-lg text-foreground leading-relaxed">
             {collection.fullDescription || collection.description}
           </p>
         </div>
@@ -83,10 +83,8 @@ export function CollectionContent({ collection }: Props) {
             transition={{ duration: 0.6 }}
             viewport={{ once: true }}
           >
-            <h2 className="text-3xl md:text-4xl mb-4">Featured Collections</h2>
-            <p className="text-primary max-w-2xl mx-auto">
-              Explore some of my most popular photography collections from around the world
-            </p>
+            <h2 className="text-3xl md:text-4xl mb-4">精选相册</h2>
+            <p className="text-foreground max-w-2xl mx-auto">挑了几组最常被翻开的。</p>
           </motion.div>
           <FeaturedCollections />
           <motion.div
@@ -97,7 +95,7 @@ export function CollectionContent({ collection }: Props) {
             viewport={{ once: true }}
           >
             <AnimatedButton href="/showcase" variant="primary" icon={<ArrowRight size={18} />}>
-              View All Collections
+              查看全部相册
             </AnimatedButton>
           </motion.div>
         </div>

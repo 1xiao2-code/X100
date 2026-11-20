@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation"
 import { getTagsByCategory } from "@/lib/collections"
+import { tagLabel } from "@/lib/labels"
 import { motion } from "framer-motion"
 
 export default function TagFilters() {
@@ -39,10 +40,10 @@ export default function TagFilters() {
         <motion.button
           key={tag}
           onClick={() => handleTagClick(tag)}
-          className={`shrink-0 px-3 py-1 rounded-full transition-colors text-md ${
+          className={`shrink-0 px-3 py-1 rounded-full transition-colors text-md border ${
             currentTag === tag
-              ? "bg-primary text-primary-foreground font-semibold hover:font-bold"
-              : " bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-600 dark:text-gray-300 dark:hover:bg-gray-700"
+              ? "bg-primary text-primary-foreground font-semibold hover:font-bold border-neon shadow-[0_0_10px_-2px_hsl(var(--neon)/0.7)]"
+              : "bg-secondary text-foreground hover:bg-secondary/70 border-border hover:border-neon-2"
           }`}
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -50,7 +51,7 @@ export default function TagFilters() {
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
         >
-          {tag}
+          {tagLabel(tag)}
         </motion.button>
       ))}
     </motion.div>

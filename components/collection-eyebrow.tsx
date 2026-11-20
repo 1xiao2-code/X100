@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils"
+import { categoryLabel } from "@/lib/labels"
 
 /**
  * The "Category · Year" line that sits above a collection title.
@@ -24,14 +25,15 @@ export default function CollectionEyebrow({
   return (
     <p
       className={cn(
-        "flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.2em]",
-        tone === "amber" && "text-amber-300",
+        // Chinese sits better at a slightly tighter tracking than uppercase Latin.
+        "flex items-center gap-2 text-[11px] font-medium tracking-[0.14em]",
+        tone === "amber" && "text-neon-2",
         tone === "light" && "text-white/75",
-        tone === "muted" && "text-gray-500 dark:text-gray-400",
+        tone === "muted" && "text-muted-foreground",
         className,
       )}
     >
-      <span>{category}</span>
+      <span>{categoryLabel(category)}</span>
       {year ? (
         <>
           <span aria-hidden="true" className="opacity-60">

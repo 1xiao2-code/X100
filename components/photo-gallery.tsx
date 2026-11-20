@@ -45,13 +45,13 @@ const NextJsImageComponent = ({
   wrapperStyle,
 }: RenderPhotoProps) => {
   return (
-    <div style={{ ...wrapperStyle, position: "relative" }}>
+    <div style={{ ...wrapperStyle, position: "relative" }} className="photo-scan">
       <Image
         fill
         src={photo.src}
         placeholder={photo.blurDataUrl ? "blur" : undefined}
         blurDataURL={photo.blurDataUrl}
-        alt={alt || "Photo"}
+        alt={alt || "照片"}
         title={title}
         sizes={sizes}
         className={className}
@@ -96,7 +96,7 @@ export function PhotoGallery({ photos, className }: PhotoGalleryProps) {
   if (validPhotos.length === 0) {
     return (
       <div className="flex items-center justify-center p-8 text-gray-500">
-        <p>No photos available</p>
+        <p>这个相册还没有照片</p>
       </div>
     )
   }
@@ -198,18 +198,18 @@ export function PhotoGallery({ photos, className }: PhotoGalleryProps) {
         .react-photo-album--photo-container {
           position: relative !important;
           overflow: hidden;
-          border-radius: 20px !important;
+          border-radius: 0 !important;
           cursor: pointer;
           transition: transform 0.3s;
         }
 
         .react-photo-album--image {
-          border-radius: 20px !important;
+          border-radius: 0 !important;
         }
 
         .react-photo-album--photo-container:hover {
           transform: scale(1.02);
-          border-radius: 20px !important;
+          border-radius: 0 !important;
         }
 
         .react-photo-album--photo {
@@ -218,7 +218,7 @@ export function PhotoGallery({ photos, className }: PhotoGalleryProps) {
           width: 100% !important;
           height: 100% !important;
           object-fit: cover !important;
-          border-radius: 20px !important;
+          border-radius: 0 !important;
         }
 
         .photo-metadata {
@@ -245,7 +245,7 @@ export function PhotoGallery({ photos, className }: PhotoGalleryProps) {
           opacity: 0;
           transition: opacity 0.3s;
           pointer-events: none;
-          border-radius: 20px;
+          border-radius: 0;
           z-index: 5;
         }
 
@@ -268,7 +268,7 @@ export function PhotoGallery({ photos, className }: PhotoGalleryProps) {
           width: 100% !important;
           height: 100% !important;
           object-fit: cover !important;
-          border-radius: 20px !important;
+          border-radius: 0 !important;
         }
 
         /* Mobile styles */
@@ -283,7 +283,7 @@ export function PhotoGallery({ photos, className }: PhotoGalleryProps) {
           position: relative;
           width: 100%;
           height: 100%;
-          border-radius: 20px !important;
+          border-radius: 0 !important;
           overflow: hidden;
         }
       `}</style>
@@ -305,7 +305,7 @@ export function PhotoGallery({ photos, className }: PhotoGalleryProps) {
             {...{
               componentsProps: {
                 imageProps: {
-                  className: "object-cover rounded-[20px]",
+                  className: "object-cover rounded-none",
                   sizes: "(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                 }
               }
@@ -381,19 +381,19 @@ export function PhotoGallery({ photos, className }: PhotoGalleryProps) {
             onClick={closeLightbox}
           >
             <X size={24} />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">关闭</span>
           </button>
 
           {/* Main image container */}
           <div
             ref={lightboxRef}
-            className="relative w-full h-[calc(100%-120px)] flex items-center justify-center p-4 cursor-pointer rounded-3xl"
+            className="relative w-full h-[calc(100%-120px)] flex items-center justify-center p-4 cursor-pointer"
             onClick={handleLightboxClick}
           >
-            <div className="relative max-h-full max-w-[90vw] z-10 rounded-3xl">
+            <div className="relative max-h-full max-w-[90vw] z-10">
               <Image
                 src={currentPhoto.src || "/placeholder.svg"}
-                alt={currentPhoto.alt || "Photo"}
+                alt={currentPhoto.alt || "照片"}
                 width={currentPhoto.width}
                 height={currentPhoto.height}
                 className="max-h-[calc(100vh-180px)] max-w-[90vw] object-contain"
@@ -416,7 +416,7 @@ export function PhotoGallery({ photos, className }: PhotoGalleryProps) {
                       {currentPhoto.metadata.shutterSpeed && <span>| {currentPhoto.metadata.shutterSpeed}</span>}
                       {currentPhoto.metadata.iso && <span>| ISO {currentPhoto.metadata.iso}</span>}
                       {(!currentPhoto.metadata.camera && !currentPhoto.metadata.focalLength && !currentPhoto.metadata.aperture && !currentPhoto.metadata.shutterSpeed && !currentPhoto.metadata.iso) && (
-                        <span>No capture data recorded</span>
+                        <span>这张没有留下拍摄参数</span>
                       )}
                     </div>
                   )}
@@ -431,7 +431,7 @@ export function PhotoGallery({ photos, className }: PhotoGalleryProps) {
             <button
               className="absolute left-2 z-10 text-white p-2 rounded-full bg-black/20 hover:bg-black/40 transition-colors"
               onClick={goToPrevious}
-              aria-label="Previous image"
+              aria-label="上一张"
             >
               <ChevronLeft size={20} />
             </button>
@@ -455,7 +455,7 @@ export function PhotoGallery({ photos, className }: PhotoGalleryProps) {
                   <div className="w-[70px] h-[70px] relative">
                     <Image
                       src={photo.src || "/placeholder.svg"}
-                      alt={`Thumbnail ${index + 1}`}
+                      alt={`第 ${index + 1} 张缩略图`}
                       fill
                       className="object-cover rounded"
                       sizes="70px"
@@ -473,7 +473,7 @@ export function PhotoGallery({ photos, className }: PhotoGalleryProps) {
             <button
               className="absolute right-2 z-10 text-white p-2 rounded-full bg-black/20 hover:bg-black/40 transition-colors"
               onClick={goToNext}
-              aria-label="Next image"
+              aria-label="下一张"
             >
               <ChevronRight size={20} />
             </button>

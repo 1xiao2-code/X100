@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation"
 import { getAllCategories, getTagsByCategory } from "@/lib/collections"
+import { categoryLabel } from "@/lib/labels"
 import { motion } from "framer-motion"
 
 /**
@@ -37,7 +38,8 @@ export default function CategoryFilters() {
     router.push(qs ? `/showcase?${qs}` : "/showcase")
   }
 
-  const options = [{ label: "All", value: "" }, ...categories.map((c) => ({ label: c, value: c }))]
+  // `value` stays the English key so the URL stays readable; only the label is Chinese.
+  const options = [{ label: "全部", value: "" }, ...categories.map((c) => ({ label: categoryLabel(c), value: c }))]
 
   return (
     <motion.div
@@ -53,10 +55,10 @@ export default function CategoryFilters() {
             key={option.label}
             onClick={() => select(option.value)}
             aria-pressed={active}
-            className={`shrink-0 px-4 py-1.5 rounded-full text-xs uppercase tracking-[0.18em] transition-colors border ${
+            className={`shrink-0 px-4 py-1.5 rounded-full text-xs tracking-[0.12em] transition-colors border-2 ${
               active
-                ? "bg-primary text-primary-foreground border-primary font-semibold"
-                : "border-gray-300 text-gray-600 hover:border-gray-400 hover:text-gray-900 dark:border-gray-600 dark:text-gray-300 dark:hover:text-white"
+                ? "bg-primary text-primary-foreground border-neon font-bold shadow-[0_0_12px_-2px_hsl(var(--neon)/0.7)]"
+                : "border-border text-muted-foreground hover:border-neon hover:text-neon"
             }`}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}

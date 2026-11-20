@@ -5,6 +5,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { ArrowRight } from "lucide-react"
 import { getAllCollections, getVisibleTags } from "@/lib/collections"
+import { categoryLabel, tagLabel } from "@/lib/labels"
 import { useSearchParams } from "next/navigation"
 import { motion } from "framer-motion"
 import { useShutterSound } from "./sound-effects"
@@ -30,14 +31,18 @@ export default function CollectionGrid() {
       )
     }
 
-    // Apply search filter
+    // Apply search filter. Category and tag keys are English, so the Chinese
+    // label has to be matched separately — otherwise typing 风光 returns nothing
+    // even though 风光 is exactly what the category pills say.
     if (searchQuery) {
+      const q = searchQuery.trim().toLowerCase()
       filtered = filtered.filter(
         (collection) =>
-          collection.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          collection.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          collection.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          collection.tags.some((tag) => tag.toLowerCase().includes(searchQuery.toLowerCase())),
+          collection.title.toLowerCase().includes(q) ||
+          collection.description.toLowerCase().includes(q) ||
+          collection.category.toLowerCase().includes(q) ||
+          categoryLabel(collection.category).includes(q) ||
+          collection.tags.some((tag) => tag.toLowerCase().includes(q) || tagLabel(tag).includes(q)),
       )
     }
 
@@ -54,8 +59,8 @@ export default function CollectionGrid() {
   if (filteredCollections.length === 0) {
     return (
       <div className="text-center py-12">
-        <h3 className="text-xl font-medium mb-2">No collections found</h3>
-        <p className="text-gray-600 dark:text-gray-400">Try adjusting your search or filters</p>
+        <h3 className="text-xl font-medium mb-2">没有找到相册</h3>
+        <p className="text-gray-600 dark:text-gray-400">换一个关键词，或取消当前的筛选</p>
       </div>
     )
   }
@@ -84,9 +89,9 @@ export default function CollectionGrid() {
               className="w-full"
             >
               <Link href={`/collections/${group[0].slug}`} className="group block" onClick={playShutterSound}>
-                <div className="relative overflow-hidden bg-black rounded-lg shadow-lg">
+                <div className="relative overflow-hidden bg-black shadow-lg border-2 border-neon shadow-[0_0_20px_-6px_hsl(var(--neon)/0.5)]">
                   {/* Image container with overlay */}
-                  <div className="relative h-[400px] md:h-[500px] w-full overflow-hidden">
+                  <div className="photo-scan relative h-[400px] md:h-[500px] w-full overflow-hidden">
                     <Image
                       src={group[0].coverImage || "/placeholder.svg?height=1200&width=2000"}
                       alt={group[0].title}
@@ -100,14 +105,14 @@ export default function CollectionGrid() {
                   <div className="absolute bottom-0 left-0 right-0 p-8 md:p-10">
                     <div className="flex flex-wrap gap-2 mb-4">
                       <span className="px-3 py-1 rounded-full text-xs bg-white/30 text-white backdrop-blur-sm">
-                        Featured Collection
+                        精选相册
                       </span>
                       {getVisibleTags(group[0]).map((tag) => (
                         <span
                           key={tag}
                           className="px-3 py-1 rounded-full text-xs bg-white/20 text-white backdrop-blur-sm"
                         >
-                          {tag}
+                          {tagLabel(tag)}
                         </span>
                       ))}
                     </div>
@@ -123,7 +128,7 @@ export default function CollectionGrid() {
                       {group[0].description}
                     </p>
                     <div className="inline-flex items-center gap-2 text-white border-b border-white/30 pb-1 group-hover:border-white transition-colors">
-                      <span>Explore Collection</span>
+                      <span>进入相册</span>
                       <ArrowRight
                         size={16}
                         className="transform translate-x-0 transition-transform duration-300 group-hover:translate-x-2"
@@ -149,9 +154,9 @@ export default function CollectionGrid() {
                   className="h-full"
                 >
                   <Link href={`/collections/${collection.slug}`} className="group block h-full" onClick={playShutterSound}>
-                    <div className="relative h-full overflow-hidden bg-black rounded-lg shadow-md">
+                    <div className="relative h-full overflow-hidden bg-black shadow-md border border-neon/50">
                       {/* Image container with overlay */}
-                      <div className="relative h-80 w-full overflow-hidden">
+                      <div className="photo-scan relative h-80 w-full overflow-hidden">
                         <Image
                           src={collection.coverImage || "/placeholder.svg?height=600&width=800"}
                           alt={collection.title}
@@ -181,7 +186,7 @@ export default function CollectionGrid() {
                                 key={tag}
                                 className="px-2 py-1 rounded-full text-xs bg-white/20 text-white backdrop-blur-sm"
                               >
-                                {tag}
+                                {tagLabel(tag)}
                               </span>
                             ))}
                           </div>
