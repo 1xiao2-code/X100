@@ -1,4 +1,4 @@
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import { Inter, Silkscreen } from "next/font/google"
 import localFont from "next/font/local"
 import "./globals.css"
@@ -8,6 +8,7 @@ import Footer from "@/components/footer"
 import SoundEffects from "@/components/sound-effects"
 import SafariThemeColor from "@/components/safari-theme-color"
 import X100CameraPet from "@/components/x100-camera-pet"
+import ContraArcade from "@/components/arcade/contra-arcade"
 import BootScreen from "@/components/boot-screen"
 
 const inter = Inter({
@@ -45,12 +46,20 @@ const boutiqueBitmap = localFont({
 })
 
 export const metadata: Metadata = {
-  title: "X100 | 摄影作品集",
-  description: "一个摄影作品集：风光、人像、街头与日常，按相册分组。",
-  // Set initial theme-color meta tag for iOS Safari
+  title: "X100 | 像素世界",
+  description: "一个像素世界作品集：赛博都市、像素旷野、热带海岛与像素角色，按主题分组。",
+}
+
+// 手机上三件事：不缩放成 980px 宽的桌面版、刘海屏留出安全区、
+// 状态栏跟着主题变色。viewportFit: cover 让页面画到屏幕边缘，
+// 再由 CSS 的 env(safe-area-inset-*) 把内容往回挪。
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#000000' },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
   ],
 }
 
@@ -66,6 +75,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main>{children}</main>
           <Footer />
           <X100CameraPet />
+          <ContraArcade />
         </ThemeProvider>
       </body>
     </html>

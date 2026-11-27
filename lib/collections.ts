@@ -1,149 +1,71 @@
 import type { Collection, CollectionCategory, Photo } from "./types"
 
 /**
- * NOTE ON `year`
- * ------------------------------------------------------------------
- * Only `harvest` carries a real, verifiable year (the author's own
- * photographs). Every other year here is a *placeholder* chosen to give the
- * timeline a plausible spread — the images in those collections are stock
- * photography with no recoverable capture date. Replace these before using
- * the site as a real portfolio.
+ * 游戏像素主题作品集。
+ *
+ * 原来的站点是「旅行摄影」主题，现在整体改成「游戏像素世界」：
+ * 每个相册对应一个像素游戏场景（赛博城市、像素旷野、热带海岛……）。
+ * 图片统一放在 /pixel-art/<slug>.png，由 AI 生成，暗色霓虹赛博像素风。
  */
 
-// Collection format mapping
-const collectionFormats: Record<string, string> = {
-  'bali': 'jpeg',
-  'morocco': 'webp',
-  'tokyo': 'jpg',
-  'new-zealand': 'jpg',
-  'iceland': 'jpg',
-  'urban-portraits': 'jpg',
-  'harvest': 'jpg',
-  'little-ones': 'jpg'
-} as const
+// 每个相册的补充场景图张数（封面图 + 下面这些补充图）
+const PIXEL_EXTRA_COUNT = 3
 
-// Collection folder name mapping (for case sensitivity)
-const collectionFolders: Record<string, string> = {
-  'bali': 'Bali',
-  'morocco': 'Morocco',
-  'tokyo': 'Tokyo',
-  'new-zealand': 'new zealand',
-  'iceland': 'Iceland',
-  'urban-portraits': 'Urban Portraits',
-  'harvest': 'Harvest',
-  'little-ones': 'Little Ones'
-} as const
+// 所有像素图统一 3:2 横构图（1536×1024）
+const PIXEL_RATIO = { width: 1536, height: 1024 }
 
-// Collection image counts and formats
-const collectionImages: Record<
-  string,
-  { count: number; formats: string[]; ratios?: { width: number; height: number }[] }
-> = {
-  'bali': { 
-    count: 16,
-    formats: ['jpeg', 'jpg']
-  },
-  'morocco': { 
-    count: 21,
-    formats: ['webp']
-  },
-  'tokyo': { 
-    count: 20,
-    formats: ['jpg']
-  },
-  'new-zealand': { 
-    count: 18,
-    formats: ['jpg']
-  },
-  'iceland': { 
-    count: 14,
-    formats: ['jpg']
-  },
-  'urban-portraits': { 
-    count: 16,
-    formats: ['jpg']
-  },
-  // 真实尺寸覆盖：这组是竖拍手机照(9:16)，不能套用默认的轮转比例
-  'harvest': {
-    count: 2,
-    formats: ['jpg'],
-    ratios: [
-      { width: 1080, height: 1919 },
-      { width: 1026, height: 1823 },
-    ],
-  },
-  // 真实尺寸覆盖：默认轮转会把第 3 张当成 2:3 竖图，但这批全是 3:2 横图
-  'little-ones': {
-    count: 10,
-    formats: ['jpg'],
-    ratios: [
-      { width: 1800, height: 1200 },
-      { width: 1800, height: 1200 },
-      { width: 1800, height: 1350 },
-      { width: 1800, height: 1200 },
-      { width: 1800, height: 1382 },
-      { width: 1800, height: 1200 },
-      { width: 1800, height: 1200 },
-      { width: 1800, height: 1202 },
-      { width: 1800, height: 1200 },
-      { width: 1800, height: 1200 },
-    ],
-  },
-} as const
-
-// Common metadata for photos
+// 像素作品集的「拍摄」元数据，改成游戏口吻
 const defaultMetadata = {
-  camera: "Sony Alpha A7 IV",
-  lens: "24-70mm f/2.8",
-  aperture: "f/8.0",
-  shutterSpeed: "1/250",
-  iso: "100",
-  focalLength: "35mm",
+  camera: "Pixel Renderer 9000",
+  lens: "16-bit Palette",
+  aperture: "f/∞",
+  shutterSpeed: "1 frame",
+  iso: "8-bit",
+  focalLength: "16×16",
   takenAt: new Date().toISOString().split("T")[0],
 } as const
 
-// Aspect ratios for different image types
-const aspectRatios = [
-  { width: 1800, height: 1200 }, // 3:2
-  { width: 1800, height: 1350 }, // 4:3
-  { width: 1800, height: 1080 }, // 16:9
-  { width: 1200, height: 1800 }, // 2:3 (portrait)
-] as const
-
-// Function to get images for a collection
-function getCollectionImages(collectionSlug: string): Photo[] {
-  // Get the proper folder name from our mapping instead of generating it
-  const folderName = collectionFolders[collectionSlug]
-  if (!folderName) return []
-
-  const collectionInfo = collectionImages[collectionSlug]
-  if (!collectionInfo) return []
-  
-  return Array.from({ length: collectionInfo.count }, (_, i) => {
-    const index = i + 1
-    const format = collectionSlug === 'bali' && index >= 10 && index <= 15 ? 'jpg' : collectionFormats[collectionSlug]
-    const imagePath = `/${folderName}/${collectionSlug}-${index}.${format}`
-    // 若该相册声明了真实尺寸，优先使用；否则按 3:2 / 4:3 / 16:9 / 2:3 轮转
-    const dimensions: { width: number; height: number } =
-      (collectionInfo as { ratios?: { width: number; height: number }[] }).ratios?.[i] ??
-      aspectRatios[index % aspectRatios.length]
-
-    return {
-      id: `${collectionSlug}-${index}`,
-      src: imagePath,
-      width: dimensions.width,
-      height: dimensions.height,
-      alt: `${collectionSlug} image ${index}`,
-      metadata: defaultMetadata,
-    }
-  })
+// 每个相册的补充场景说明（用于 alt 文案，索引对应 -2/-3/-4 图）
+const PIXEL_SCENE_NAMES: Record<string, string[]> = {
+  "new-zealand": ["山间溪流", "林中小径", "悬崖日出"],
+  tokyo: ["雨巷", "天桥夜景", "街角便利店"],
+  bali: ["海底珊瑚", "遗迹内部", "海滩日落"],
+  iceland: ["冰洞", "暴风雪", "极光冰湖"],
+  morocco: ["集市", "古城门", "沙漠驼队"],
+  "urban-portraits": ["斗篷客", "机器人", "赛博忍者"],
+  harvest: ["麦田", "风车", "谷仓"],
+  "little-ones": ["巨型蘑菇", "巨型花朵", "洞穴探险"],
 }
 
-// Function to get cover image path
-function getCoverImagePath(folderName: string): string {
-  const collectionSlug = folderName.toLowerCase().replace(' ', '-')
-  const format = collectionFormats[collectionSlug] || 'jpg'
-  return `/${folderName}/cover.${format}`
+// 统一的图片生成逻辑：封面图 + 每册 3 张不同场景补充图
+function getCollectionImages(collectionSlug: string): Photo[] {
+  const scenes = PIXEL_SCENE_NAMES[collectionSlug] ?? []
+  const photos: Photo[] = [
+    {
+      id: `${collectionSlug}-1`,
+      src: `/pixel-art/${collectionSlug}.png`,
+      width: PIXEL_RATIO.width,
+      height: PIXEL_RATIO.height,
+      alt: `${collectionSlug} 封面`,
+      metadata: defaultMetadata,
+    },
+  ]
+  for (let i = 0; i < PIXEL_EXTRA_COUNT; i++) {
+    photos.push({
+      id: `${collectionSlug}-${i + 2}`,
+      src: `/pixel-art/${collectionSlug}/${collectionSlug}-${i + 2}.png`,
+      width: PIXEL_RATIO.width,
+      height: PIXEL_RATIO.height,
+      alt: `${collectionSlug} ${scenes[i] ?? `场景 ${i + 1}`}`,
+      metadata: defaultMetadata,
+    })
+  }
+  return photos
+}
+
+// 封面图路径
+function getCoverImagePath(slug: string): string {
+  return `/pixel-art/${slug}.png`
 }
 
 // Collections data
@@ -151,98 +73,97 @@ const collections: Collection[] = [
   {
     id: "1",
     slug: "new-zealand",
-    title: "新西兰：长白云之乡",
-    description: "从南阿尔卑斯到科罗曼德，一路的风景",
+    title: "像素旷野",
+    description: "暮色下的山脊、松林，和一轮青月亮",
     fullDescription:
-      "新西兰拥有世界上最丰富也最剧烈的地貌。从南阿尔卑斯山的雪线，到科罗曼德半岛未经修饰的海岸，这组照片拍的是 Aotearoa（长白云之乡）本身的体量，和它那种不声张的安静。",
-    coverImage: getCoverImagePath("new zealand"),
-    tags: ["Nature", "Landscape", "Mountains"],
+      "一片像素构成的旷野。山脊在天际线上起伏，松林在风里轻轻摇晃，萤火虫在草丛间明灭。这里没有路，只有一轮青色的月亮照着往前走的人。",
+    coverImage: getCoverImagePath("new-zealand"),
+    tags: ["Pixel", "Wilderness", "Night"],
     category: "Landscape",
-    year: 2019,
+    year: 2026,
     featured: true,
     photos: getCollectionImages("new-zealand"),
   },
   {
     id: "2",
     slug: "tokyo",
-    title: "日本：霓虹与古寺",
-    description: "现代与传统，常常就在同一条街上",
+    title: "霓虹之城",
+    description: "雨夜里，霓虹灯照亮整条街",
     fullDescription:
-      "日本把两种时间并置在一起：超现代的城市，和极安静的旧日场所。这组照片看的是它们之间的那道缝——东京霓虹照亮的街巷，京都光线很暗的寺院，以及这个国家在一条街上完成的转换。",
-    coverImage: getCoverImagePath("Tokyo"),
-    tags: ["Urban", "Culture", "Architecture"],
+      "一座永不熄灯的像素都市。高楼外墙上爬满青与品红的霓虹招牌，雨落下来，把整条街染成会流动的光。这是赛博世界里最热闹、也最孤独的地方。",
+    coverImage: getCoverImagePath("tokyo"),
+    tags: ["Cyberpunk", "City", "Neon"],
     category: "Urban",
-    year: 2023,
+    year: 2026,
     featured: true,
     photos: getCollectionImages("tokyo"),
   },
   {
     id: "3",
     slug: "bali",
-    title: "巴厘岛：众神之岛",
-    description: "梯田、庙宇，和岛上缓慢的日常",
+    title: "热带像素岛",
+    description: "棕榈、碧海，和一座沉在珊瑚里的遗迹",
     fullDescription:
-      "巴厘岛被称作众神之岛。这组照片记录了岛上的梯田、古老的庙宇、海岸线，以及巴厘人日常里那种不着急的温度——它比风景本身更接近这座岛的样子。",
-    coverImage: getCoverImagePath("Bali"),
-    tags: ["Tropical", "Culture", "Nature"],
+      "一座热带像素海岛。棕榈树在风里弯下腰，碧绿的海水底下能看见珊瑚，海边立着一座被海水泡旧了的石头遗迹。阳光很亮，但海风是凉的。",
+    coverImage: getCoverImagePath("bali"),
+    tags: ["Island", "Tropical", "Ruins"],
     category: "Landscape",
-    year: 2017,
+    year: 2026,
     featured: true,
     photos: getCollectionImages("bali"),
   },
   {
     id: "4",
     slug: "iceland",
-    title: "冰岛：冰与火之地",
-    description: "冰川、熔岩原，和头顶的极光",
+    title: "极寒废土",
+    description: "冰川、极光，和一座冻住的塔",
     fullDescription:
-      "冰岛的地貌不太像地球上的东西。这组照片拍的是它最直接的对比：地热区冒着白汽，旁边就是巨大的冰川；瀑布切开黑色的熔岩原；而在这所有之上，极光在慢慢移动。",
-    coverImage: getCoverImagePath("Iceland"),
-    tags: ["Nature", "Landscape", "Winter"],
+      "一片像素冰原。冰川像刀一样立着，绿色的极光在天上慢慢飘，风雪里立着一座不知是谁留下的塔。这里的安静，冷得能听见自己的呼吸。",
+    coverImage: getCoverImagePath("iceland"),
+    tags: ["Ice", "Aurora", "Wasteland"],
     category: "Landscape",
-    year: 2021,
+    year: 2026,
     featured: false,
     photos: getCollectionImages("iceland"),
   },
   {
     id: "5",
     slug: "morocco",
-    title: "摩洛哥的颜色",
-    description: "老城、土堡，和撒哈拉的沙丘",
+    title: "沙丘古城",
+    description: "砂岩老城、狭窄的巷子，和满天的星",
     fullDescription:
-      "摩洛哥是给感官准备的：颜色、纹样、光，全都不收敛。这组照片走的是老城的巷子、土黄色的古堡、撒哈拉的沙丘，以及把这些连起来的那层文化底色。",
-    coverImage: getCoverImagePath("Morocco"),
-    tags: ["Culture", "Desert", "Architecture"],
+      "一座像素沙漠古城。砂岩的墙和圆顶在夕阳下发着暖光，巷子窄得只容一个人侧身，集市里挂满彩色的布。天暗下来以后，星星比灯还亮。",
+    coverImage: getCoverImagePath("morocco"),
+    tags: ["Desert", "Ancient", "Bazaar"],
     category: "Urban",
-    year: 2024,
+    year: 2026,
     featured: false,
     photos: getCollectionImages("morocco"),
   },
   {
     id: "6",
     slug: "urban-portraits",
-    title: "城市肖像",
-    description: "街头的人，和城市给他们的表情",
+    title: "像素住民",
+    description: "霓虹街上的那些角色",
     fullDescription:
-      "这组照片只关心城市里的人。用街拍和环境肖像的方式，记录不同城市、不同文化里，普通人在自己的街上是什么样子。",
-    coverImage: getCoverImagePath("Urban Portraits"),
-    tags: ["Urban", "People", "Street"],
+      "一座像素城市里住着的人。有眼睛发光的斗篷客，有机器人，有赛博忍者，有守铺子的摊主。他们站在霓虹灯下，各自活在自己的像素格里。",
+    coverImage: getCoverImagePath("urban-portraits"),
+    tags: ["Character", "Cyberpunk", "Street"],
     category: "Street",
-    year: 2022,
+    year: 2026,
     featured: false,
     photos: getCollectionImages("urban-portraits"),
   },
   {
     id: "7",
     slug: "harvest",
-    title: "秋收",
-    description: "晒在院子里的玉米，和一个下午",
+    title: "像素田园",
+    description: "金色黄昏里的农场、麦田和风车",
     fullDescription:
-      "乡下院子里的一下午。刚收下来的玉米摊在太阳底下晒，活是慢的、重复的——摊开、翻面、收拢。整个院子在低斜的秋阳里变成一片金色。",
-    coverImage: getCoverImagePath("Harvest"),
-    tags: ["Rural", "Documentary", "Everyday"],
+      "一片像素田园。木屋、麦田、风车，在低斜的夕阳里变成一片金色。鸡在院子里踱步，稻草人站在田边。这里的时间，慢得能数清每一穗麦子。",
+    coverImage: getCoverImagePath("harvest"),
+    tags: ["Farm", "Field", "Sunset"],
     category: "Documentary",
-    // 真实年份：这组是本人拍摄，2026 年秋收。
     year: 2026,
     featured: true,
     highlight: true,
@@ -251,14 +172,14 @@ const collections: Collection[] = [
   {
     id: "8",
     slug: "little-ones",
-    title: "小不点",
-    description: "最小的那些人，在他们自己的天气里",
+    title: "小小冒险家",
+    description: "一个背着包的小家伙，和它的机器人伙伴",
     fullDescription:
-      "一组蹲下来拍的婴儿和幼儿。他们的表情只存在不到一秒，来不及摆，也来不及藏。全部用柔和的自然光，多数在户外——在那个世界里一切都还很大，什么都值得再看一眼。",
-    coverImage: getCoverImagePath("Little Ones"),
-    tags: ["Portrait", "Family", "Everyday"],
+      "一个很小的冒险家，背着一个比它还大的包，带着一个小小的机器人伙伴，走进一个一切都过于巨大的世界。巨大的蘑菇、巨大的花，和一颗好奇的心。",
+    coverImage: getCoverImagePath("little-ones"),
+    tags: ["Cute", "Adventure", "Character"],
     category: "Portrait",
-    year: 2025,
+    year: 2026,
     featured: false,
     wheel: true,
     photos: getCollectionImages("little-ones"),

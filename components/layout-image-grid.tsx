@@ -15,10 +15,10 @@ const SkeletonOne = () => {
   return (
     <div>
       <p className="font-bold md:text-3xl text-xl text-white">
-        东京的夜
+        霓虹之城
       </p>
       <p className="font-normal text-base my-4 max-w-lg text-neutral-200">
-        从霓虹照亮的街巷里，看这座城市真正醒着的时段。
+        雨夜里的像素都市，霓虹灯照亮每一条街。
       </p>
     </div>
   );
@@ -28,10 +28,10 @@ const SkeletonTwo = () => {
   return (
     <div>
       <p className="font-bold md:text-3xl text-xl text-white">
-        城市肖像
+        像素住民
       </p>
       <p className="font-normal text-base my-4 max-w-lg text-neutral-200">
-        用近距离的街拍和环境肖像，抓住城市生活的那点底色。
+        霓虹街头站着的角色，各自活在像素格里。
       </p>
     </div>
   );
@@ -41,10 +41,10 @@ const SkeletonThree = () => {
   return (
     <div>
       <p className="font-bold md:text-3xl text-xl text-white">
-        新西兰
+        像素旷野
       </p>
       <p className="font-normal text-base my-4 max-w-lg text-neutral-200">
-        记录这片土地未经修饰的地貌，和它自带的荒。
+        青月亮照着山脊和松林，一片像素构成的旷野。
       </p>
     </div>
   );
@@ -54,10 +54,10 @@ const SkeletonFour = () => {
   return (
     <div>
       <p className="font-bold md:text-3xl text-xl text-white">
-        冰岛
+        极寒废土
       </p>
       <p className="font-normal text-base my-4 max-w-lg text-neutral-200">
-        冰川、熔岩原、火山的痕迹，都在这几句话之外。
+        冰川、极光，和一座冻在风雪里的塔。
       </p>
     </div>
   );
@@ -68,25 +68,25 @@ const cards = [
     id: 1,
     content: <SkeletonOne />,
     className: "md:col-span-2",
-    thumbnail: "/Tokyo/tokyo-22.webp",
+    thumbnail: "/pixel-art/tokyo.png",
   },
   {
     id: 2,
     content: <SkeletonTwo />,
     className: "col-span-1",
-    thumbnail: "/Urban Portraits/urban-portraits-1.jpg",
+    thumbnail: "/pixel-art/urban-portraits.png",
   },
   {
     id: 3,
     content: <SkeletonThree />,
     className: "col-span-1",
-    thumbnail: "/new zealand/new-zealand-18.jpg",
+    thumbnail: "/pixel-art/new-zealand.png",
   },
   {
     id: 4,
     content: <SkeletonFour />,
     className: "md:col-span-2",
-    thumbnail: "/Iceland/iceland-1.jpg",
+    thumbnail: "/pixel-art/iceland.png",
   },
 ];
 

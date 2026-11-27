@@ -31,7 +31,7 @@ export default function TagFilters() {
 
   return (
     <motion.div
-      className="w-full max-w-full flex gap-2 justify-start overflow-x-auto pb-1 md:flex-wrap md:justify-center md:overflow-visible"
+      className="w-full max-w-full flex flex-wrap gap-1 sm:gap-2 justify-start sm:justify-center pb-1"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
@@ -40,7 +40,7 @@ export default function TagFilters() {
         <motion.button
           key={tag}
           onClick={() => handleTagClick(tag)}
-          className={`shrink-0 px-3 py-1 rounded-full transition-colors text-md border ${
+          className={`shrink-0 px-2 sm:px-3 py-1 rounded-full transition-colors text-[11px] sm:text-base border ${
             currentTag === tag
               ? "bg-primary text-primary-foreground font-semibold hover:font-bold border-neon shadow-[0_0_10px_-2px_hsl(var(--neon)/0.7)]"
               : "bg-secondary text-foreground hover:bg-secondary/70 border-border hover:border-neon-2"

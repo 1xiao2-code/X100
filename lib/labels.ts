@@ -10,36 +10,55 @@ import type { CollectionCategory } from "./types"
  */
 
 export const CATEGORY_LABELS: Record<CollectionCategory, string> = {
-  Landscape: "风光",
+  Landscape: "场景",
   Urban: "城市",
   Street: "街头",
-  Portrait: "人像",
-  Documentary: "纪实",
+  Portrait: "角色",
+  Documentary: "日常",
 }
 
 /**
  * 标签与分类共用同一套词汇（见 lib/types.ts 的注释），因此这里会出现
- * 「Landscape → 风光」与分类同名的条目。同名标签在 `getVisibleTags()` 里会被
+ * 「Landscape → 场景」与分类同名的条目。同名标签在 `getVisibleTags()` 里会被
  * 剔掉，不会在卡片上印两遍同一个词。
  */
 const TAG_LABELS: Record<string, string> = {
+  // 游戏像素主题标签
+  Pixel: "像素",
+  Wilderness: "旷野",
+  Night: "夜景",
+  Cyberpunk: "赛博朋克",
+  City: "城市",
+  Neon: "霓虹",
+  Island: "海岛",
+  Tropical: "热带",
+  Ruins: "遗迹",
+  Ice: "冰原",
+  Aurora: "极光",
+  Wasteland: "废土",
+  Desert: "荒漠",
+  Ancient: "古城",
+  Bazaar: "集市",
+  Character: "角色",
+  Street: "街头",
+  Farm: "农场",
+  Field: "田园",
+  Sunset: "黄昏",
+  Cute: "萌系",
+  Adventure: "冒险",
+  // 保留旧标签（兼容历史数据）
   Nature: "自然",
-  Landscape: "风光",
+  Landscape: "场景",
   Mountains: "山峦",
-  // 分类里的 Urban 叫「城市」，标签里的 Urban 叫「都市」——两者筛选结果不同，
-  // 同一个词在两排胶囊上出现会让人以为是同一个筛选条件。
   Urban: "都市",
   Culture: "人文",
   Architecture: "建筑",
-  Tropical: "热带",
   Winter: "严冬",
-  Desert: "荒漠",
   People: "人物",
-  Street: "街头",
   Rural: "乡野",
-  Documentary: "纪实",
+  Documentary: "日常",
   Everyday: "日常",
-  Portrait: "人像",
+  Portrait: "角色",
   Family: "家人",
 }
 

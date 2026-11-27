@@ -66,7 +66,7 @@ export default function FeaturedCollections() {
                   {isHighlight && (
                     <div className="absolute top-5 left-5 flex items-center gap-2 bg-neon-2 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-primary-foreground">
                       <span className="h-1.5 w-1.5 bg-primary-foreground/70" />
-                      个人系列
+                      像素系列
                     </div>
                   )}
                 </div>

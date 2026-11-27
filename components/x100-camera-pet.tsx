@@ -25,12 +25,47 @@ import { useShutterSound } from "@/components/sound-effects"
  * page scrolling on a phone for no benefit.
  */
 
-const SIZE = 72
+// 手机上缩到 54：72px 的相机压在窄屏内容上像块补丁，而且拇指容易误触。
+// CSS 里的 --pet-size 必须和这两个数字保持同步。
+const SIZE_DESKTOP = 72
+const SIZE_MOBILE = 54
+
+/** 当前视口下的桌宠边长。边界计算、拖拽、初始位置都用它。 */
+function petSize() {
+  if (typeof window === "undefined") return SIZE_DESKTOP
+  return window.innerWidth < 768 ? SIZE_MOBILE : SIZE_DESKTOP
+}
+
 const EDGE = 8
 const DEFAULT_MARGIN = 28
 const DRAG_SLOP = 4
 const IDLE_MS = 30_000
 const STORE_KEY = "x100-pet-pos"
+
+// 方向键行走：像素/秒。320 大约一秒走过四个桌宠身位，
+// 按住 Shift 翻倍——和大多数 2D 游戏里的「奔跑」手感一致。
+const WALK_SPEED = 320
+const RUN_MULTIPLIER = 1.9
+
+// 每个键对应的位移向量。方向键之外还认 WASD：
+// 这个站点的访客里玩 MC 的比例不低，WASD 是他们的肌肉记忆。
+const DIR_KEYS: Record<string, readonly [number, number]> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+  a: [-1, 0],
+  d: [1, 0],
+  w: [0, -1],
+  s: [0, 1],
+}
+
+function normalizeKey(raw: string): string | null {
+  if (raw.startsWith("Arrow")) return raw in DIR_KEYS ? raw : null
+  if (raw.length !== 1) return null
+  const lower = raw.toLowerCase()
+  return lower in DIR_KEYS ? lower : null
+}
 
 // 随机卖萌动作：每隔 MISC_MIN~MISC_MAX 毫秒随机挑一个。
 const MISC_MIN = 8_000
@@ -69,6 +104,13 @@ export default function X100CameraPet() {
   const prevSlot = useRef<number | null>(null)
   const blinkTimer = useRef<number | null>(null)
 
+  // 行走状态单独放在 ref 里，因为它每帧都在变，走 state 会让整棵树
+  // 一秒重渲染六十次。state 只在「开始走 / 停下」两个瞬间翻一次。
+  const heldRef = useRef<Set<string>>(new Set())
+  const walkRaf = useRef<number | null>(null)
+  const walkTs = useRef(0)
+  const walkingRef = useRef(false)
+
   const [pos, setPos] = useState<Pos | null>(null)
   const [ready, setReady] = useState(false)
   const [open, setOpen] = useState(false)
@@ -77,6 +119,8 @@ export default function X100CameraPet() {
   const [dragging, setDragging] = useState(false)
   const [alert, setAlert] = useState(false)
   const [antic, setAntic] = useState<Antic | null>(null)
+  const [walking, setWalking] = useState(false)
+  const [facing, setFacing] = useState<"left" | "right">("right")
 
   /** Quick shut of the viewfinder eye, optionally twice. */
   const blink = useCallback((double = false) => {
@@ -94,8 +138,8 @@ export default function X100CameraPet() {
 
   // Restore where the visitor left it, or park it in the corner.
   useEffect(() => {
-    const maxLeft = window.innerWidth - SIZE - EDGE
-    const maxTop = window.innerHeight - SIZE - EDGE
+    const maxLeft = window.innerWidth - petSize() - EDGE
+    const maxTop = window.innerHeight - petSize() - EDGE
     let saved: Pos | null = null
     try {
       const raw = window.localStorage.getItem(STORE_KEY)
@@ -106,9 +150,11 @@ export default function X100CameraPet() {
     } catch {
       // A corrupt or blocked store just means we use the default corner.
     }
+    // 手机贴角更紧一点，别在窄屏中间留一大块空白
+    const margin = window.innerWidth < 768 ? 16 : DEFAULT_MARGIN
     const start = saved ?? {
-      left: window.innerWidth - SIZE - DEFAULT_MARGIN,
-      top: window.innerHeight - SIZE - DEFAULT_MARGIN,
+      left: window.innerWidth - petSize() - margin,
+      top: window.innerHeight - petSize() - margin,
     }
     const valid = { left: clamp(start.left, EDGE, maxLeft), top: clamp(start.top, EDGE, maxTop) }
     posRef.current = valid
@@ -122,8 +168,8 @@ export default function X100CameraPet() {
       const current = posRef.current
       if (!current) return
       const next = {
-        left: clamp(current.left, EDGE, window.innerWidth - SIZE - EDGE),
-        top: clamp(current.top, EDGE, window.innerHeight - SIZE - EDGE),
+        left: clamp(current.left, EDGE, window.innerWidth - petSize() - EDGE),
+        top: clamp(current.top, EDGE, window.innerHeight - petSize() - EDGE),
       }
       posRef.current = next
       setPos(next)
@@ -202,6 +248,11 @@ export default function X100CameraPet() {
     let cleanup: number | null = null
 
     const roll = () => {
+      // 正在被方向键带着走的时候不要插播卖萌动作，走完再说。
+      if (walkingRef.current) {
+        timer = window.setTimeout(roll, MISC_MIN + Math.random() * (MISC_MAX - MISC_MIN))
+        return
+      }
       // 权重随机选一个动作
       const total = ANTICS.reduce((s, a) => s + a.weight, 0)
       let r = Math.random() * total
@@ -274,13 +325,145 @@ export default function X100CameraPet() {
     return () => window.removeEventListener("keydown", onKey)
   }, [open])
 
-  const persist = (value: Pos) => {
+  const persist = useCallback((value: Pos) => {
     try {
       window.localStorage.setItem(STORE_KEY, JSON.stringify(value))
     } catch {
       // Position persistence is a nicety, not a requirement.
     }
-  }
+  }, [])
+
+  // ── 方向键行走 ─────────────────────────────────────────────────────
+  // 按住方向键 / WASD 让它沿屏幕地面走起来，按住 Shift 是快跑；
+  // 松开后位置像拖动一样被记住。
+  //
+  // 两个必要的让步：
+  //   1. 焦点在输入框里时完全不接管——方向键得留给光标；
+  //   2. 贴到屏幕边缘、这个方向已经没路可走时，把按键还给页面，
+  //      方向键恢复成滚动。否则它会永久吃掉站点的键盘滚动。
+  useEffect(() => {
+    if (!ready) return
+
+    const maxLeft = () => Math.max(EDGE, window.innerWidth - petSize() - EDGE)
+    const maxTop = () => Math.max(EDGE, window.innerHeight - petSize() - EDGE)
+
+    const isTyping = (target: EventTarget | null) => {
+      const el = target as HTMLElement | null
+      if (!el || !el.tagName) return false
+      const tag = el.tagName.toLowerCase()
+      return tag === "input" || tag === "textarea" || tag === "select" || el.isContentEditable
+    }
+
+    // 页面被锁滚动 = 有模态层（灯箱、启动屏）在，方向键归它。
+    const modalOpen = () => document.body.style.overflow === "hidden"
+
+    const canMove = (dir: readonly [number, number]) => {
+      const cur = posRef.current
+      if (!cur) return false
+      if (dir[0] < 0) return cur.left > EDGE + 0.5
+      if (dir[0] > 0) return cur.left < maxLeft() - 0.5
+      if (dir[1] < 0) return cur.top > EDGE + 0.5
+      if (dir[1] > 0) return cur.top < maxTop() - 0.5
+      return false
+    }
+
+    const tick = (ts: number) => {
+      // 第一帧没有上一帧可比，dt 记 0，避免出现一次大跳。
+      const dt = walkTs.current ? Math.min(0.05, (ts - walkTs.current) / 1000) : 0
+      walkTs.current = ts
+
+      let dx = 0
+      let dy = 0
+      heldRef.current.forEach((key) => {
+        const dir = DIR_KEYS[key]
+        if (!dir) return
+        dx += dir[0]
+        dy += dir[1]
+      })
+
+      if ((!dx && !dy) || !posRef.current) {
+        walkRaf.current = null
+        walkTs.current = 0
+        walkingRef.current = false
+        setWalking(false)
+        if (posRef.current) persist(posRef.current)
+        return
+      }
+
+      if (dx < 0) setFacing((f) => (f === "left" ? f : "left"))
+      else if (dx > 0) setFacing((f) => (f === "right" ? f : "right"))
+
+      const length = Math.hypot(dx, dy) || 1
+      const speed = WALK_SPEED * (heldRef.current.has("Shift") ? RUN_MULTIPLIER : 1)
+      const step = (speed * dt) / length
+      const cur = posRef.current
+      const next = {
+        left: clamp(cur.left + dx * step, EDGE, maxLeft()),
+        top: clamp(cur.top + dy * step, EDGE, maxTop()),
+      }
+      posRef.current = next
+      // 整个方向都顶到边了就别再空渲染，等下一步有位移再说。
+      if (next.left !== cur.left || next.top !== cur.top) setPos(next)
+      walkRaf.current = window.requestAnimationFrame(tick)
+    }
+
+    const ensureWalk = () => {
+      if (walkRaf.current) return
+      walkTs.current = 0
+      walkRaf.current = window.requestAnimationFrame(tick)
+    }
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (isTyping(event.target) || modalOpen()) return
+
+      if (event.key === "Shift") {
+        // Shift 只是速度修饰键，不自己启动循环。
+        heldRef.current.add("Shift")
+        return
+      }
+
+      const key = normalizeKey(event.key)
+      if (!key) return
+      if (!canMove(DIR_KEYS[key])) return
+
+      event.preventDefault()
+      heldRef.current.add(key)
+      if (!walkingRef.current) {
+        walkingRef.current = true
+        setWalking(true)
+        // 走起来就先把正在做的卖萌动作收掉，两套动画叠在一起会打架。
+        setAntic(null)
+      }
+      ensureWalk()
+    }
+
+    const onKeyUp = (event: KeyboardEvent) => {
+      if (event.key === "Shift") {
+        heldRef.current.delete("Shift")
+        return
+      }
+      const key = normalizeKey(event.key)
+      if (!key) return
+      heldRef.current.delete(key)
+    }
+
+    // 切走标签页时物理按键的 keyup 收不到，不清空会一直走下去。
+    const onBlur = () => heldRef.current.clear()
+
+    window.addEventListener("keydown", onKeyDown)
+    window.addEventListener("keyup", onKeyUp)
+    window.addEventListener("blur", onBlur)
+    return () => {
+      window.removeEventListener("keydown", onKeyDown)
+      window.removeEventListener("keyup", onKeyUp)
+      window.removeEventListener("blur", onBlur)
+      if (walkRaf.current) {
+        window.cancelAnimationFrame(walkRaf.current)
+        walkRaf.current = null
+      }
+      heldRef.current.clear()
+    }
+  }, [ready, persist])
 
   /** Press the shutter: same sound the rest of the site already uses on links. */
   const shutter = () => {
@@ -312,8 +495,8 @@ export default function X100CameraPet() {
     }
     if (!drag.moved) return
     const next = {
-      left: clamp(event.clientX - drag.dx, EDGE, window.innerWidth - SIZE - EDGE),
-      top: clamp(event.clientY - drag.dy, EDGE, window.innerHeight - SIZE - EDGE),
+      left: clamp(event.clientX - drag.dx, EDGE, window.innerWidth - petSize() - EDGE),
+      top: clamp(event.clientY - drag.dy, EDGE, window.innerHeight - petSize() - EDGE),
     }
     posRef.current = next
     setPos(next)
@@ -335,6 +518,14 @@ export default function X100CameraPet() {
     shutter()
   }
 
+  /** 右键：把街机叫出来。事件走 window，桌宠不需要知道街机层在哪。 */
+  const summonArcade = (event: React.MouseEvent) => {
+    event.preventDefault()
+    event.stopPropagation()
+    blink(true)
+    window.dispatchEvent(new Event("x100:arcade"))
+  }
+
   const onKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
     if (event.key !== "Enter" && event.key !== " ") return
     event.preventDefault()
@@ -350,6 +541,9 @@ export default function X100CameraPet() {
       data-alert={alert}
       data-antic={antic ?? ""}
       data-dragging={dragging}
+      data-walk={walking}
+      data-facing={facing}
+      onContextMenu={summonArcade}
       style={
         {
           // --x100-tint：色温随时段变，驱动指示灯 + 读数条。
@@ -376,15 +570,25 @@ export default function X100CameraPet() {
 
           <SlotClock active={active} name="x100-pet-clock" />
 
+          <button type="button" className="x100-pet__arcade" onClick={summonArcade}>
+            ▶ 玩魂斗罗
+          </button>
+
           <p className="x100-pet__hint">再点一下收起</p>
         </div>
       )}
+
+      <span className="x100-pet__keys" aria-hidden="true">
+        <span className="x100-pet__keys-move">← ↑ ↓ → 移动</span>
+        <span className="x100-pet__keys-touch">拖动我 · 点开玩魂斗罗</span>
+        <span className="x100-pet__keys-arcade">右键 · 魂斗罗</span>
+      </span>
 
       <button
         ref={buttonRef}
         type="button"
         className="x100-pet__body"
-        aria-label="X100 相机。点一下看今天的光，拖动能放到别处。"
+        aria-label="X100 相机。点一下看今天的光，拖动能放到别处，方向键可以让它走起来，右键玩魂斗罗。"
         aria-expanded={open}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}

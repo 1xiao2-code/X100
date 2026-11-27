@@ -96,7 +96,7 @@ export function PhotoGallery({ photos, className }: PhotoGalleryProps) {
   if (validPhotos.length === 0) {
     return (
       <div className="flex items-center justify-center p-8 text-gray-500">
-        <p>这个相册还没有照片</p>
+        <p>这个像素世界还没有图</p>
       </div>
     )
   }
@@ -408,7 +408,7 @@ export function PhotoGallery({ photos, className }: PhotoGalleryProps) {
                     <div className="flex items-center gap-2 text-sm text-white/70">
                       <Camera size={14} />
                       {/* <span>{currentPhoto.metadata.camera}</span> */}
-                      <span>X100VI</span>
+                      <span>X100 像素渲染</span>
                       {currentPhoto.metadata.focalLength && <span>| {currentPhoto.metadata.focalLength}</span>}
                       <span>|</span>
                       {currentPhoto.metadata.aperture && <span>| {currentPhoto.metadata.aperture}</span>}
@@ -416,7 +416,7 @@ export function PhotoGallery({ photos, className }: PhotoGalleryProps) {
                       {currentPhoto.metadata.shutterSpeed && <span>| {currentPhoto.metadata.shutterSpeed}</span>}
                       {currentPhoto.metadata.iso && <span>| ISO {currentPhoto.metadata.iso}</span>}
                       {(!currentPhoto.metadata.camera && !currentPhoto.metadata.focalLength && !currentPhoto.metadata.aperture && !currentPhoto.metadata.shutterSpeed && !currentPhoto.metadata.iso) && (
-                        <span>这张没有留下拍摄参数</span>
+                        <span>这个像素世界还没有留下参数</span>
                       )}
                     </div>
                   )}

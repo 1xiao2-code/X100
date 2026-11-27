@@ -10,7 +10,7 @@ import Logo from "./logo"
 
 const navigation = [
   { name: "首页", href: "/" },
-  { name: "相册", href: "/showcase" },
+  { name: "世界", href: "/showcase" },
   { name: "关于", href: "/about" },
   { name: "联系", href: "/contact" },
 ]
@@ -72,7 +72,7 @@ export default function Header() {
             {/* <Logo /> */}
             <Link
               href="/"
-              className={`font-pixel p-3 text-xl tracking-widest duration-300 w-14 h-10 flex items-center justify-center bg-background/90 text-neon transition-colors border-2 border-neon shadow-[0_0_12px_-2px_hsl(var(--neon)/0.7)] ${
+              className={`font-pixel p-3 text-xl tracking-widest duration-300 w-16 h-10 flex items-center justify-center bg-background/90 text-neon transition-colors border-2 border-neon shadow-[0_0_12px_-2px_hsl(var(--neon)/0.7)] ${
                 isScrolled || pathname !== "/" ? "text-neon" : "text-neon"
               }`}
             >

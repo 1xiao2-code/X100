@@ -651,12 +651,15 @@ body {
 
 .x100-pet {
   --x100-tint: #7df9ff;
+  /* 桌宠边长。JS 里的 SIZE_DESKTOP / SIZE_MOBILE 必须跟这里一致，
+     否则拖拽边界和实际尺寸会对不上。 */
+  --pet-size: 72px;
   position: fixed;
   right: 28px;
   bottom: 28px;
   z-index: 60;
-  width: 72px;
-  height: 72px;
+  width: var(--pet-size);
+  height: var(--pet-size);
   opacity: 0;
   transition: opacity 600ms ease;
 }
@@ -848,6 +851,93 @@ body {
   }
 }
 
+/* ── 方向键行走 ──
+   按住方向键时它沿地面走：身体小步颠簸、双脚交替、身体朝行进方向前倾。
+   颠簸刻意用 steps() 而不是缓动曲线——像素游戏的走感是「跳格」，
+   平滑的上下浮动一眼就会露馅，变成网页动效而不是游戏角色。 */
+
+.x100-pet__camera {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.x100-pet[data-walk="true"] .x100-pet__body {
+  animation: x100-pet-walk 220ms steps(2, end) infinite;
+}
+
+@keyframes x100-pet-walk {
+  0% {
+    transform: rotate(var(--lean)) translateY(0);
+  }
+  50% {
+    transform: rotate(var(--lean)) translateY(-3px);
+  }
+  100% {
+    transform: rotate(var(--lean)) translateY(0);
+  }
+}
+
+.x100-pet[data-walk="true"] .x100-pet__foot--l {
+  animation: x100-pet-foot-l 220ms steps(2, end) infinite;
+}
+
+.x100-pet[data-walk="true"] .x100-pet__foot--r {
+  animation: x100-pet-foot-r 220ms steps(2, end) infinite;
+}
+
+/* 走路时让出 camera 上的动画槽，否则会和随机卖萌的 keyframes 抢同一个
+   transform；前倾只做三四度，是「转身」在像素尺度的廉价替代。 */
+.x100-pet[data-walk="true"] .x100-pet__camera {
+  animation: none;
+}
+
+.x100-pet[data-walk="true"][data-facing="left"] .x100-pet__camera {
+  transform: rotate(-3.5deg) translateX(-1px);
+}
+
+.x100-pet[data-walk="true"][data-facing="right"] .x100-pet__camera {
+  transform: rotate(3.5deg) translateX(1px);
+}
+
+/* 悬停时露出的按键提示。像素字、硬边框，和读数卡同一套语言。 */
+.x100-pet__keys {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 12px);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 7px 3px;
+  background: hsl(232 40% 8% / 0.94);
+  border: 2px solid hsl(var(--neon) / 0.55);
+  font-family: var(--font-pixel), var(--font-inter), sans-serif;
+  font-size: 8px;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  color: hsl(0 0% 100% / 0.68);
+  opacity: 0;
+  transform: translateX(-50%) translateY(4px);
+  transition: opacity 180ms ease, transform 180ms ease;
+  pointer-events: none;
+}
+
+/* 第二行是右键入口，颜色压暗一档，不和主提示抢注意力 */
+.x100-pet__keys-arcade {
+  color: hsl(0 0% 100% / 0.42);
+}
+
+.x100-pet:hover .x100-pet__keys,
+.x100-pet[data-walk="true"] .x100-pet__keys {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* 读数卡展开时它没地方站，让位。 */
+.x100-pet[data-open="true"] .x100-pet__keys {
+  opacity: 0;
+}
+
 /* ── 随机卖萌动作 ──
    wobble 歪头 / hop 蹦跳 / shake 左右抖 / lookaway 眼睛看向别处 */
 
@@ -1011,6 +1101,9 @@ body {
   .x100-pet[data-antic="hop"] .x100-pet__camera,
   .x100-pet[data-antic="shake"] .x100-pet__camera,
   .x100-pet[data-antic="hop"] .x100-pet__foot,
+  .x100-pet[data-walk="true"] .x100-pet__body,
+  .x100-pet[data-walk="true"] .x100-pet__foot--l,
+  .x100-pet[data-walk="true"] .x100-pet__foot--r,
   .x100-pet__card {
     animation: none;
   }
@@ -1307,5 +1400,571 @@ button:focus-visible {
   }
   .boot-bar__fill {
     transition: none;
+  }
+}
+
+/* ── 自定义光标：Minecraft 钻石剑 ────────────────────────────────
+   光标图 32×32，剑尖朝左上。热点设在剑尖 (6, 2)，让剑尖对准实际点击位置。 */
+html {
+  cursor: url("/cursors/diamond-sword.png") 6 2, auto;
+}
+
+/* 可交互元素：换一把略微放大/更亮的钻石剑（同图，视觉保持一致） */
+a,
+button,
+[role="button"],
+input[type="submit"],
+input[type="button"],
+select,
+label[for],
+.clickable {
+  cursor: url("/cursors/diamond-sword.png") 6 2, pointer;
+}
+
+/* 文本输入框等需要 I 型光标的位置，保留系统默认，避免输入体验变差 */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="search"],
+input[type="number"],
+input[type="tel"],
+input[type="url"],
+textarea {
+  cursor: text;
+}
+
+/* ── 图片上变钻石镐 ──────────────────────────────────────────────
+   鼠标移到图片/照片上时，光标变成 Minecraft 钻石镐（镐头朝左上）。
+   热点设在镐头尖端 (4, 0)。 */
+img,
+.react-photo-album--photo-container,
+.react-photo-album--photo,
+.option-wheel__item,
+.photo-scan,
+.next-js-img-wrapper {
+  cursor: url("/cursors/diamond-pickaxe.png") 4 0, pointer;
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   街机层 · 魂斗罗
+   ————————————————————————————————————————————————————————————————————
+   右下角桌宠点右键拉起的 NES 街机。它不跟随站点主题：深色是刻意的，
+   霓虹描边 + CRT 扫描线在这块画面上比浅色底更像一台真的机器。
+   层级 80，压在所有内容之上（桌宠是 60）。
+   ════════════════════════════════════════════════════════════════════ */
+
+.arcade {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 3vh 4vw;
+  background: radial-gradient(circle at 50% 38%, hsl(232 62% 11% / 0.93), hsl(232 72% 3% / 0.975));
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  animation: arcade-fade-in 200ms ease-out;
+}
+
+@keyframes arcade-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 宽度由高度反推：整台机器永远装得进视口，画布不会被竖向截断 */
+.arcade__stage {
+  width: min(92vw, 720px, calc(62vh * 256 / 240));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: hsl(232 42% 7% / 0.985);
+  border: 2px solid hsl(var(--neon) / 0.55);
+  box-shadow:
+    inset 0 0 0 1px hsl(0 0% 0% / 0.5),
+    0 0 34px -8px hsl(var(--neon) / 0.6),
+    0 42px 84px -46px #000;
+  animation: arcade-stage-in 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes arcade-stage-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.arcade__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.arcade__title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--font-boutique), var(--font-pixel), sans-serif;
+  line-height: 1;
+}
+
+.arcade__title b {
+  font-size: 15px;
+  letter-spacing: 0.16em;
+  color: hsl(var(--neon));
+  text-shadow: 0 0 12px hsl(var(--neon) / 0.75);
+}
+
+.arcade__title em {
+  font-style: normal;
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  color: hsl(0 0% 100% / 0.4);
+}
+
+.arcade__actions {
+  display: flex;
+  gap: 6px;
+}
+
+.arcade__actions button {
+  padding: 4px 10px;
+  font-family: var(--font-boutique), var(--font-pixel), sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: hsl(0 0% 100% / 0.82);
+  background: hsl(232 38% 13%);
+  border: 1px solid hsl(var(--neon) / 0.38);
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.arcade__actions button:hover:not(:disabled) {
+  color: #fff;
+  background: hsl(var(--neon) / 0.18);
+  border-color: hsl(var(--neon) / 0.85);
+}
+
+.arcade__actions button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.arcade__screen {
+  position: relative;
+  background: #000;
+  border: 2px solid hsl(var(--neon) / 0.32);
+  line-height: 0;
+}
+
+.arcade__screen canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 256 / 240;
+  /* 像素画放大必须是硬边，插值一开就糊成水彩 */
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* CRT 扫描线：够淡才像玻璃，重一点就变成脏 */
+.arcade__scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    hsl(0 0% 0% / 0.24) 0 1px,
+    transparent 1px 3px
+  );
+  opacity: 0.5;
+  mix-blend-mode: multiply;
+}
+
+.arcade__veil {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  background: hsl(232 62% 5% / 0.88);
+  font-family: var(--font-boutique), var(--font-pixel), sans-serif;
+  font-size: 12px;
+  line-height: 1.7;
+  letter-spacing: 0.18em;
+  text-align: center;
+  color: hsl(var(--neon));
+}
+
+.arcade__veil--error {
+  color: hsl(0 82% 68%);
+}
+
+.arcade__veil button {
+  padding: 5px 14px;
+  font-family: inherit;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: hsl(0 0% 100% / 0.9);
+  background: hsl(232 38% 13%);
+  border: 1px solid hsl(var(--neon) / 0.5);
+  cursor: pointer;
+}
+
+.arcade__hint {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-family: var(--font-boutique), var(--font-pixel), sans-serif;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: hsl(0 0% 100% / 0.45);
+}
+
+.arcade__hint kbd {
+  display: inline-block;
+  margin-right: 3px;
+  padding: 1px 4px;
+  font-family: inherit;
+  font-size: 9px;
+  color: hsl(var(--neon) / 0.92);
+  background: hsl(232 38% 13%);
+  border: 1px solid hsl(var(--neon) / 0.28);
+}
+
+.arcade__note {
+  font-family: var(--font-boutique), var(--font-pixel), sans-serif;
+  font-size: 8px;
+  letter-spacing: 0.06em;
+  color: hsl(0 0% 100% / 0.24);
+}
+
+/* 水里的耳语：极淡，一呼一吸。只有真跳进水里的人才看得见。 */
+.arcade__whisper {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  margin: 0;
+  padding: 2px 8px;
+  font-family: var(--font-boutique), var(--font-pixel), sans-serif;
+  font-size: 8px;
+  line-height: 1.6;
+  letter-spacing: 0.16em;
+  color: hsl(190 100% 84% / 0.6);
+  background: hsl(232 62% 5% / 0.45);
+  border: 1px solid hsl(var(--neon) / 0.16);
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: arcade-whisper 3.4s ease-in-out infinite;
+}
+
+@keyframes arcade-whisper {
+  0%,
+  100% {
+    opacity: 0.16;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+/* ── 隐藏房间 ──
+   掉下去的那一下：从放大 + 虚焦收紧到正常，像是真的穿过了水面。 */
+.arcade__secret {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #05060a;
+  animation: arcade-secret-drop 560ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes arcade-secret-drop {
+  from {
+    opacity: 0;
+    transform: scale(1.22);
+    filter: blur(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+/* 画面上不放任何覆盖层：没有暗角、没有扫描线、没有标题面板。
+   这是玩家自己找到的录像，就该完整、干净地播。 */
+.arcade__secret-screen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* 整帧铺满，不裁边、不降采样、不压暗。 */
+.arcade__secret-screen canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.arcade__secret-src {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 唯一的 UI：右下角一个很小的退出口。压得很暗，鼠标放上去才亮。 */
+.arcade__secret-exit {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 3;
+  padding: 4px 9px 3px;
+  font-family: var(--font-pixel), var(--font-boutique), sans-serif;
+  font-size: 8px;
+  line-height: 1.6;
+  letter-spacing: 0.12em;
+  color: hsl(0 0% 100% / 0.3);
+  background: hsl(232 62% 4% / 0.5);
+  border: 1px solid hsl(0 0% 100% / 0.1);
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 160ms ease, color 140ms ease, background 140ms ease, border-color 140ms ease;
+}
+
+.arcade__secret-exit:hover,
+.arcade__secret-exit:focus-visible {
+  opacity: 1;
+  color: hsl(0 0% 100% / 0.92);
+  background: hsl(232 62% 4% / 0.85);
+  border-color: hsl(var(--neon) / 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arcade,
+  .arcade__stage,
+  .arcade__secret,
+  .arcade__whisper {
+    animation: none;
+  }
+}
+
+/* ── 手机端基础 ────────────────────────────────────────────────
+   1) 触屏没有 hover：点按不要留下灰色高亮块
+   2) 统一 touch-action，去掉 300ms 点击延迟和双击缩放
+   3) 刘海屏安全区（配合 viewportFit: cover）
+   4) iOS 对字体小于 16px 的输入框会在聚焦时强制放大页面，
+      这条必须在移动端把输入字号提上去，否则点一下表单整页就缩放 */
+@media (max-width: 767px) {
+  body {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  a,
+  button,
+  [role="button"],
+  label[for] {
+    touch-action: manipulation;
+  }
+
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+
+  header.header-height {
+    top: max(0.5rem, env(safe-area-inset-top));
+    left: max(0.5rem, env(safe-area-inset-left));
+    right: max(0.5rem, env(safe-area-inset-right));
+  }
+}
+
+/* ── 桌宠：手机版 ────────────────────────────────────────────
+   1) 54px，别在窄屏上盖掉内容
+   2) 贴近屏幕右下，避开内容区
+   3) 触屏没有 hover，把「方向键移动」换成「拖动」
+   4) 读数卡里给一个「玩魂斗罗」按钮——手机上没有右键 */
+.x100-pet__keys-touch {
+  display: none;
+}
+
+.x100-pet__arcade {
+  display: block;
+  width: 100%;
+  margin: 7px 0 3px;
+  padding: 5px 8px 4px;
+  font-family: var(--font-boutique), var(--font-pixel), sans-serif;
+  font-size: 9px;
+  line-height: 1.5;
+  letter-spacing: 0.14em;
+  text-align: center;
+  color: hsl(var(--neon));
+  background: hsl(var(--neon) / 0.08);
+  border: 1px solid hsl(var(--neon) / 0.35);
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.x100-pet__arcade:hover,
+.x100-pet__arcade:focus-visible {
+  background: hsl(var(--neon) / 0.18);
+  border-color: hsl(var(--neon) / 0.8);
+}
+
+@media (max-width: 767px) {
+  .x100-pet {
+    --pet-size: 54px;
+  }
+
+  /* 外层容器收到 54px，但按钮本身是死写的 72px——不跟着改，
+     相机右半边和底部会被屏幕边缘切掉（实测 right 396 > 视口 390）。 */
+  .x100-pet__body {
+    width: var(--pet-size);
+    height: var(--pet-size);
+  }
+
+  .x100-pet__keys-move,
+  .x100-pet__keys-arcade {
+    display: none;
+  }
+
+  .x100-pet__keys-touch {
+    display: block;
+  }
+
+  .x100-pet__card {
+    width: min(76vw, 250px);
+  }
+}
+
+/* ── 街机触屏手柄 ────────────────────────────────────────────
+   魂斗罗原本靠键盘，手机上完全没有操作入口。
+   这里给十字键 + A/B + START，用 Pointer Events 处理多点触控，
+   所以「按着方向 + 同时射击」是可以的。 */
+.arcade__pad {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-top: 2px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.arcade__dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 44px);
+  grid-template-rows: repeat(3, 44px);
+  gap: 3px;
+}
+
+.arcade__key {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font-family: var(--font-pixel), var(--font-boutique), sans-serif;
+  font-size: 11px;
+  line-height: 1;
+  color: hsl(var(--neon));
+  background: hsl(232 46% 10%);
+  border: 2px solid hsl(var(--neon) / 0.42);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.arcade__key:active {
+  background: hsl(var(--neon) / 0.24);
+  border-color: hsl(var(--neon));
+}
+
+.arcade__key--up {
+  grid-area: 1 / 2 / 2 / 3;
+}
+
+.arcade__key--left {
+  grid-area: 2 / 1 / 3 / 2;
+}
+
+.arcade__key--right {
+  grid-area: 2 / 3 / 3 / 4;
+}
+
+.arcade__key--down {
+  grid-area: 3 / 2 / 4 / 3;
+}
+
+.arcade__faces {
+  display: grid;
+  grid-template-columns: repeat(2, 50px);
+  gap: 8px;
+  align-items: center;
+}
+
+.arcade__key--a,
+.arcade__key--b {
+  height: 50px;
+  border-radius: 50%;
+  font-size: 14px;
+}
+
+.arcade__key--start {
+  grid-column: 1 / -1;
+  height: 26px;
+  font-size: 9px;
+  letter-spacing: 0.16em;
+}
+
+/* 只有手指操作的设备才显示手柄。带鼠标的笔记本不会多出这一块。 */
+@media (pointer: coarse) {
+  .arcade__pad {
+    display: flex;
+  }
+
+  /* 既然用手玩了，键位说明和版权小字就可以让位给手柄 */
+  .arcade__hint,
+  .arcade__note {
+    display: none;
+  }
+
+  .arcade__stage {
+    width: min(94vw, calc(50vh * 256 / 240));
+    gap: 6px;
+  }
+}
+
+/* 横屏手机：高度紧张，整台机器再小一号 */
+@media (pointer: coarse) and (max-height: 520px) {
+  .arcade__dpad {
+    grid-template-columns: repeat(3, 36px);
+    grid-template-rows: repeat(3, 36px);
+  }
+
+  .arcade__faces {
+    grid-template-columns: repeat(2, 42px);
+  }
+
+  .arcade__key--a,
+  .arcade__key--b {
+    height: 42px;
   }
 }

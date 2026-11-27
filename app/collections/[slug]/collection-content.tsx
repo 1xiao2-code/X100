@@ -83,8 +83,8 @@ export function CollectionContent({ collection }: Props) {
             transition={{ duration: 0.6 }}
             viewport={{ once: true }}
           >
-            <h2 className="text-3xl md:text-4xl mb-4">精选相册</h2>
-            <p className="text-foreground max-w-2xl mx-auto">挑了几组最常被翻开的。</p>
+            <h2 className="text-3xl md:text-4xl mb-4">精选世界</h2>
+            <p className="text-foreground max-w-2xl mx-auto">挑了几个最常被翻开的像素世界。</p>
           </motion.div>
           <FeaturedCollections />
           <motion.div
@@ -95,7 +95,7 @@ export function CollectionContent({ collection }: Props) {
             viewport={{ once: true }}
           >
             <AnimatedButton href="/showcase" variant="primary" icon={<ArrowRight size={18} />}>
-              查看全部相册
+              查看全部世界
             </AnimatedButton>
           </motion.div>
         </div>

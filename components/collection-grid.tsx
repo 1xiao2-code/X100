@@ -59,7 +59,7 @@ export default function CollectionGrid() {
   if (filteredCollections.length === 0) {
     return (
       <div className="text-center py-12">
-        <h3 className="text-xl font-medium mb-2">没有找到相册</h3>
+        <h3 className="text-xl font-medium mb-2">没有找到像素世界</h3>
         <p className="text-gray-600 dark:text-gray-400">换一个关键词，或取消当前的筛选</p>
       </div>
     )
@@ -105,7 +105,7 @@ export default function CollectionGrid() {
                   <div className="absolute bottom-0 left-0 right-0 p-8 md:p-10">
                     <div className="flex flex-wrap gap-2 mb-4">
                       <span className="px-3 py-1 rounded-full text-xs bg-white/30 text-white backdrop-blur-sm">
-                        精选相册
+                        精选世界
                       </span>
                       {getVisibleTags(group[0]).map((tag) => (
                         <span
@@ -128,7 +128,7 @@ export default function CollectionGrid() {
                       {group[0].description}
                     </p>
                     <div className="inline-flex items-center gap-2 text-white border-b border-white/30 pb-1 group-hover:border-white transition-colors">
-                      <span>进入相册</span>
+                      <span>进入世界</span>
                       <ArrowRight
                         size={16}
                         className="transform translate-x-0 transition-transform duration-300 group-hover:translate-x-2"

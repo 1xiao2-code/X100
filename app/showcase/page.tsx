@@ -17,8 +17,8 @@ export default function ShowcasePage() {
       {/* Hero Section */}
       <section className="photo-scan relative h-[50vh] w-full">
         <Image
-          src="/Morocco/morocco-11.webp?height=800&width=1920"
-          alt="摄影相册总览"
+          src="/pixel-art/tokyo.png"
+          alt="像素世界总览"
           fill
           priority
           className="object-cover"
@@ -30,9 +30,9 @@ export default function ShowcasePage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
         >
-          <h1 className="text-4xl md:text-5xl text-white mb-4">摄影相册</h1>
+          <h1 className="text-4xl md:text-5xl text-white mb-4">像素世界</h1>
           <p className="text-white/90 text-lg max-w-2xl">
-            从世界各地带回来的照片，按主题分组
+            一个个像素搭起来的世界，按主题分组
           </p>
         </motion.div>
       </section>

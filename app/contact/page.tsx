@@ -18,7 +18,7 @@ export default function ContactPage() {
        {/* Hero Section */}
       <section className="photo-scan relative h-[50vh] w-full">
         <Image
-          src="/new zealand/new-zealand-17.jpg?height=800&width=1920"
+          src="/pixel-art/new-zealand.png"
           alt="联系 X100"
           fill
           priority
@@ -153,20 +153,20 @@ export default function ContactPage() {
           <div className="space-y-8">
             {[
               {
-                question: "你的照片可以做成冲印吗？",
-                answer: "可以，大部分照片都提供艺术微喷。看中哪一张，用下面的表单告诉我就行。",
+                question: "你的像素图可以商用吗？",
+                answer: "可以。大部分像素场景和角色都提供商用授权。看中哪一组，用下面的表单告诉我就行。",
               },
               {
-                question: "接商业拍摄吗？",
-                answer: "接。品牌和媒体项目都做过。把项目的时间、用途和大致规模告诉我，我给你一个报价。",
+                question: "接像素场景或角色定制吗？",
+                answer: "接。游戏、网站、周边都做过。把项目的风格、用途和大致规模告诉我，我给你一个报价。",
               },
               {
-                question: "有摄影课或工作坊吗？",
+                question: "有像素画课或工作坊吗？",
                 answer: "有，线下线上都开。新的场次一般会先发出来，可以留意这边的更新。",
               },
               {
-                question: "可以用在你的网站或刊物上吗？",
-                answer: "可以，数字和印刷两种授权都有。告诉我具体用途和投放范围，我这边给授权条款。",
+                question: "可以用在你的游戏或网站里吗？",
+                answer: "可以，个人和商业授权都有。告诉我具体用途和投放范围，我这边给授权条款。",
               },
             ].map((item, index) => (
               <motion.div
@@ -194,8 +194,8 @@ export default function ContactPage() {
             transition={{ duration: 0.6 }}
             viewport={{ once: true }}
           >
-            <h2 className="text-3xl md:text-4xl mb-4">精选相册</h2>
-            <p className="text-foreground max-w-2xl mx-auto">挑了几组最常被翻开的。</p>
+            <h2 className="text-3xl md:text-4xl mb-4">精选世界</h2>
+            <p className="text-foreground max-w-2xl mx-auto">挑了几个最常被翻开的像素世界。</p>
           </motion.div>
           <FeaturedCollections />
           <motion.div
@@ -206,7 +206,7 @@ export default function ContactPage() {
             viewport={{ once: true }}
           >
             <AnimatedButton href="/showcase" variant="primary" icon={<ArrowRight size={18} />}>
-              查看全部相册
+              查看全部世界
             </AnimatedButton>
           </motion.div>
         </div>

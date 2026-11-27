@@ -91,7 +91,7 @@ export default function BootScreen() {
       className={`boot-screen ${closing ? "boot-screen--closing" : ""}`}
       role="status"
       aria-live="polite"
-      aria-label="正在载入 X100 摄影作品集"
+      aria-label="正在载入 X100 像素世界"
     >
       <div className="boot-screen__grid" aria-hidden="true" />
       <div className="boot-screen__scan" aria-hidden="true" />
@@ -166,7 +166,7 @@ export default function BootScreen() {
           </div>
 
           <span className="boot-card__brand">X100</span>
-          <span className="boot-card__tagline">摄影作品集</span>
+          <span className="boot-card__tagline">像素世界</span>
         </div>
 
         {/* 底部：状态文字 + 像素进度条 */}

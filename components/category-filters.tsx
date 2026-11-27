@@ -43,7 +43,7 @@ export default function CategoryFilters() {
 
   return (
     <motion.div
-      className="w-full max-w-full flex gap-2 justify-start overflow-x-auto pb-1 md:flex-wrap md:justify-center md:overflow-visible"
+      className="w-full max-w-full flex flex-wrap gap-1 sm:gap-2 justify-start sm:justify-center pb-1"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
@@ -55,7 +55,7 @@ export default function CategoryFilters() {
             key={option.label}
             onClick={() => select(option.value)}
             aria-pressed={active}
-            className={`shrink-0 px-4 py-1.5 rounded-full text-xs tracking-[0.12em] transition-colors border-2 ${
+            className={`shrink-0 px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs tracking-[0.06em] sm:tracking-[0.12em] transition-colors border-2 ${
               active
                 ? "bg-primary text-primary-foreground border-neon font-bold shadow-[0_0_12px_-2px_hsl(var(--neon)/0.7)]"
                 : "border-border text-muted-foreground hover:border-neon hover:text-neon"

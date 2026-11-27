@@ -33,7 +33,7 @@ export default function Footer() {
             </Link>
           </div>
           <p className="text-muted-foreground max-w-md mb-6 max-w-xs">
-            用镜头留住瞬间，也讲出背后的故事。承接各类摄影委托。
+            用像素搭起世界，也讲出背后的故事。承接各类像素场景与角色定制。
           </p>
           <div className="flex space-x-4 items-center">
             <motion.a
@@ -116,7 +116,7 @@ export default function Footer() {
           <ul className="space-y-2">
             <li>
               <Link href="/showcase" className="text-muted-foreground hover:text-primary transition-colors">
-                相册
+                世界
               </Link>
             </li>
             <li>
