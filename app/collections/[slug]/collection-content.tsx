@@ -9,6 +9,7 @@ import { getVisibleTags } from "@/lib/collections"
 import { motion } from "framer-motion"
 import type { Collection } from "@/lib/types"
 import { useEffect } from "react"
+import { capture } from "@/lib/analytics"
 import FeaturedCollections from "@/components/featured-collections"
 import AnimatedButton from "@/components/animated-button"
 import { ArrowRight } from "lucide-react"
@@ -18,8 +19,17 @@ interface Props {
 }
 
 export function CollectionContent({ collection }: Props) {
+  // 每个相册被打开一次就记一条 —— 用来回答"哪个世界里的人留得最久"，
+  // 比单纯看 $pageview 多带了分类和照片数量，后面做漏斗、分群都能直接用。
   useEffect(() => {
-    console.log("Collection:", collection)
+    capture("collection_viewed", {
+      collection_slug: collection.slug,
+      collection_title: collection.title,
+      collection_category: collection.category,
+      collection_year: collection.year ?? null,
+      photo_count: collection.photos.length,
+      has_wheel: Boolean(collection.wheel),
+    })
   }, [collection])
 
   return (

@@ -45,9 +45,34 @@ const boutiqueBitmap = localFont({
   display: "swap",
 })
 
+// 站点绝对地址：环境变量是唯一真相源，缺省回退 localhost，
+// 避免构建期 new URL(undefined) 直接抛错。去掉可能残留的结尾斜杠。
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/+$/, "")
+
+const SITE_NAME = "X100"
+const SITE_TITLE = "X100 | 像素世界"
+const SITE_DESCRIPTION =
+  "一个像素世界作品集：赛博都市、像素旷野、热带海岛与像素角色，按主题分组。"
+
 export const metadata: Metadata = {
-  title: "X100 | 像素世界",
-  description: "一个像素世界作品集：赛博都市、像素旷野、热带海岛与像素角色，按主题分组。",
+  // 有它，OG 图 / canonical 里的相对路径才会自动补成绝对地址。
+  metadataBase: new URL(SITE_URL),
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: SITE_NAME,
+    locale: "zh_CN",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
 }
 
 // 手机上三件事：不缩放成 980px 宽的桌面版、刘海屏留出安全区、
