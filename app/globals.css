@@ -1968,3 +1968,41 @@ img,
     height: 42px;
   }
 }
+
+/* ════════════════════════════════════════════════════════════════════
+   全局搜索弹层
+   ————————————————————————————————————————————————————————————————————
+   霓虹的半透明描边/发光必须带 hsl(var(--neon)/α) 这种写法，而 Tailwind 的
+   border-neon / bg-neon 是不带 alpha 通道的普通类（见上方 @layer utilities），
+   所以这几个值写在 CSS 里，组件只负责布局类。
+   ════════════════════════════════════════════════════════════════════ */
+
+.search-panel {
+  border: 2px solid hsl(var(--neon) / 0.85);
+  box-shadow:
+    0 0 0 1px hsl(var(--neon) / 0.25),
+    0 0 40px -8px hsl(var(--neon) / 0.55),
+    0 28px 60px -24px hsl(0 0% 0% / 0.9);
+}
+
+/* 命中词底色。浏览器默认给 mark 黄色背景 + 黑字，必须整段盖掉。 */
+.search-panel mark {
+  background: hsl(var(--neon) / 0.22);
+  color: hsl(var(--neon));
+  padding: 0 1px;
+}
+
+/* 键盘当前选中行：左侧 2px 霓虹条 + 淡底，和 hover 区分开 */
+.search-result--active {
+  background: hsl(var(--neon) / 0.12);
+  border-left-color: hsl(var(--neon)) !important;
+}
+
+/* 推荐词 / 筛选条件胶囊 */
+.search-chip {
+  border: 1px solid hsl(var(--neon) / 0.6);
+  background: hsl(var(--neon) / 0.08);
+}
+.search-chip:hover {
+  background: hsl(var(--neon) / 0.16);
+}

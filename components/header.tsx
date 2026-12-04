@@ -3,10 +3,11 @@
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Menu, X } from "lucide-react"
+import { Menu, Search, X } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
 import { ThemeToggle } from "./theme-toggle"
 import Logo from "./logo"
+import { useSearch } from "./search/search-provider"
 
 const navigation = [
   { name: "首页", href: "/" },
@@ -21,6 +22,7 @@ export default function Header() {
   const [isVisible, setIsVisible] = useState(true)
   const [lastScrollY, setLastScrollY] = useState(0)
   const pathname = usePathname()
+  const { openSearch } = useSearch()
 
   useEffect(() => {
     const handleScroll = () => {
@@ -98,9 +100,23 @@ export default function Header() {
             ))}
           </nav>
 
-          {/* Theme Toggle at the end of the header */}
-          <div className="flex-shrink-0 md:block toggle-container">
-            <ThemeToggle />
+          {/* Search + Theme Toggle at the end of the header */}
+          <div className="flex-shrink-0 flex items-center gap-1.5 sm:gap-2">
+            <button
+              type="button"
+              onClick={openSearch}
+              aria-label="搜索作品（快捷键 Ctrl 或 Command 加 K）"
+              className="flex items-center gap-1.5 h-8 px-2 border border-border text-muted-foreground transition-colors hover:border-neon hover:text-neon"
+            >
+              <Search className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden lg:inline text-[11px] tracking-[0.14em]">搜索</span>
+              <kbd className="hidden lg:inline border border-border px-1 text-[9px] tracking-widest text-muted-foreground">
+                Ctrl K
+              </kbd>
+            </button>
+            <div className="toggle-container">
+              <ThemeToggle />
+            </div>
           </div>
 
           {/* Mobile menu button */}

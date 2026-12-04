@@ -5,6 +5,7 @@ import Image from "next/image"
 import CollectionGrid from "@/components/collection-grid"
 import CategoryFilters from "@/components/category-filters"
 import TagFilters from "@/components/tag-filters"
+import ShowcaseFilterSummary from "@/components/showcase-filter-summary"
 import Loading from "@/components/loading"
 import { motion } from "framer-motion"
 
@@ -44,10 +45,15 @@ export default function ShowcasePage() {
         animate={{ opacity: 1 }}
         transition={{ duration: 0.5, delay: 0.3 }}
       >
-        <div className="flex flex-col items-center gap-4 mb-8">
+        <div className="flex flex-col items-center gap-4 mb-6">
           <CategoryFilters />
           <TagFilters />
         </div>
+
+        {/* 结果数 + 可移除的条件：告诉用户「为什么只剩这些」 */}
+        <Suspense fallback={null}>
+          <ShowcaseFilterSummary />
+        </Suspense>
       </motion.section>
 
       {/* Collections Grid */}

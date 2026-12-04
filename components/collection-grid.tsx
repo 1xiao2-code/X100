@@ -1,60 +1,20 @@
 "use client"
 
-import { useState, useEffect } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { ArrowRight } from "lucide-react"
-import { getAllCollections, getVisibleTags } from "@/lib/collections"
-import { categoryLabel, tagLabel } from "@/lib/labels"
-import { useSearchParams } from "next/navigation"
+import { getVisibleTags } from "@/lib/collections"
+import { tagLabel } from "@/lib/labels"
 import { motion } from "framer-motion"
 import { useShutterSound } from "./sound-effects"
 import CollectionEyebrow from "./collection-eyebrow"
+import { useCollectionFilter } from "@/hooks/use-collection-filter"
 
 export default function CollectionGrid() {
-  const collections = getAllCollections()
-  const searchParams = useSearchParams()
-  const searchQuery = searchParams.get("q") || ""
-  const tagFilter = searchParams.get("tag") || ""
-  const categoryFilter = searchParams.get("category") || ""
+  // 筛选与排序统一交给 hook（关键词走 lib/search.ts 的同一套打分）。
+  // 这里不再自己 useState + useEffect 过滤，省掉一次「先渲染全量、再闪成结果」。
+  const { collections: filteredCollections } = useCollectionFilter()
   const { playShutterSound } = useShutterSound()
-
-  const [filteredCollections, setFilteredCollections] = useState(collections)
-
-  useEffect(() => {
-    let filtered = collections
-
-    // Apply category filter (coarse)
-    if (categoryFilter) {
-      filtered = filtered.filter(
-        (collection) => collection.category.toLowerCase() === categoryFilter.toLowerCase(),
-      )
-    }
-
-    // Apply search filter. Category and tag keys are English, so the Chinese
-    // label has to be matched separately — otherwise typing 风光 returns nothing
-    // even though 风光 is exactly what the category pills say.
-    if (searchQuery) {
-      const q = searchQuery.trim().toLowerCase()
-      filtered = filtered.filter(
-        (collection) =>
-          collection.title.toLowerCase().includes(q) ||
-          collection.description.toLowerCase().includes(q) ||
-          collection.category.toLowerCase().includes(q) ||
-          categoryLabel(collection.category).includes(q) ||
-          collection.tags.some((tag) => tag.toLowerCase().includes(q) || tagLabel(tag).includes(q)),
-      )
-    }
-
-    // Apply tag filter
-    if (tagFilter) {
-      filtered = filtered.filter((collection) =>
-        collection.tags.some((tag) => tag.toLowerCase() === tagFilter.toLowerCase()),
-      )
-    }
-
-    setFilteredCollections(filtered)
-  }, [collections, searchQuery, tagFilter, categoryFilter])
 
   if (filteredCollections.length === 0) {
     return (

@@ -10,6 +10,7 @@ import SafariThemeColor from "@/components/safari-theme-color"
 import X100CameraPet from "@/components/x100-camera-pet"
 import ContraArcade from "@/components/arcade/contra-arcade"
 import BootScreen from "@/components/boot-screen"
+import SearchProvider from "@/components/search/search-provider"
 
 const inter = Inter({
   subsets: ["latin"],
@@ -93,14 +94,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="zh-CN" className={`${inter.variable} ${silkscreen.variable} ${boutiqueBitmap.variable}`} suppressHydrationWarning>
       <body>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          <BootScreen />
-          <SafariThemeColor />
-          <SoundEffects />
-          <Header />
-          <main>{children}</main>
-          <Footer />
-          <X100CameraPet />
-          <ContraArcade />
+          {/* 搜索弹层挂在这里而不是 Header 内部：Header 有 translate 变换，
+              会把 fixed 子元素一起带走。Provider 同时负责 Ctrl+K / 斜杠 快捷键。 */}
+          <SearchProvider>
+            <BootScreen />
+            <SafariThemeColor />
+            <SoundEffects />
+            <Header />
+            <main>{children}</main>
+            <Footer />
+            <X100CameraPet />
+            <ContraArcade />
+          </SearchProvider>
         </ThemeProvider>
       </body>
     </html>
