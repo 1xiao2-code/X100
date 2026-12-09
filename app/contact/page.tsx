@@ -68,12 +68,16 @@ export default function ContactPage() {
                 {
                   icon: <Mail className="text-primary mt-1" size={20} />,
                   title: "邮箱",
-                  content: "contact@x100.com",
+                  // 真实收件地址。之前写的 contact@x100.com 并不存在，
+                  // 访客直接发信会石沉大海 —— 这里必须是能收到信的地址。
+                  content: "2721043323@qq.com",
+                  href: "mailto:2721043323@qq.com",
                 },
                 {
                   icon: <MapPin className="text-primary mt-1" size={20} />,
                   title: "所在",
                   content: "31.9514° S, 115.8617° E",
+                  href: undefined,
                 },
               ].map((item) => (
                 <motion.div
@@ -87,7 +91,16 @@ export default function ContactPage() {
                   {item.icon}
                   <div>
                     <h3 className="font-medium">{item.title}</h3>
-                    <p className="text-foreground/80">{item.content}</p>
+                    {item.href ? (
+                      <a
+                        href={item.href}
+                        className="text-foreground/80 underline decoration-primary/50 decoration-1 underline-offset-4 transition-colors hover:text-neon hover:decoration-neon"
+                      >
+                        {item.content}
+                      </a>
+                    ) : (
+                      <p className="text-foreground/80">{item.content}</p>
+                    )}
                   </div>
                 </motion.div>
               ))}
