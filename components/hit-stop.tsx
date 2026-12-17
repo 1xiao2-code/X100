@@ -18,6 +18,7 @@ import { useEffect, useRef } from "react"
  *   6. 手持设备上同时触发系统震动 navigator.vibrate（桌面浏览器静默忽略）。
  *
  * 排除：桌宠本体（拖拽不该每动一下都闪，按钮上标了 data-no-hitstop）、
+ * 魂斗罗街机整块（.arcade 标了 data-no-hitstop，游戏内不冻结不闪）、
  * 开场动画层、禁用的按钮。
  * prefers-reduced-motion 下不关闭（系统关闭窗口动画的用户也要有反馈），
  * 只把闪的强度、抖动幅度和碎屑数量减半。

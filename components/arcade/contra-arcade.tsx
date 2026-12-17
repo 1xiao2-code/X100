@@ -420,6 +420,9 @@ export default function ContraArcade() {
       role="dialog"
       aria-modal="true"
       aria-label="魂斗罗 街机"
+      // 整个街机（游戏画面、方向/射击键、重开/暂停/退出、水下秘室）都不参与全局顿帧：
+      // 80ms 冻结 + 白闪 + 震屏 + 打击音会打断操作节奏、盖住画面，游戏里只保留它自己的音效与打击感。
+      data-no-hitstop
       onContextMenu={(event) => event.preventDefault()}
     >
       <div className="arcade__stage">
