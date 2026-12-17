@@ -6,7 +6,12 @@ import { useShutterSound } from "./sound-effects"
 import { cva } from "class-variance-authority"
 
 interface AnimatedButtonProps {
-  href: string
+  /**
+   * 有 href 就渲染成链接，没有就渲染成普通按钮。
+   * 之前 href 是必填的，导致 error.tsx 想拿它当「重试」按钮时
+   * 只能硬塞一个假地址，类型检查一直红着。
+   */
+  href?: string
   children: ReactNode
   icon?: ReactNode
   variant?: "primary" | "secondary" | "outline"
@@ -74,10 +79,26 @@ export default function AnimatedButton({
     if (onClick) onClick()
   }
 
-  return (
-    <Link href={href} className={`group ${baseStyles} ${variantStyles[variant]} ${className}`} onClick={handleClick}>
+  const className_ = `group ${baseStyles} ${variantStyles[variant]} ${className}`
+
+  const content = (
+    <>
       <span>{children}</span>
       {icon && <span className="btn-icon overflow-hidden">{icon}</span>}
+    </>
+  )
+
+  if (!href) {
+    return (
+      <button type="button" className={className_} onClick={handleClick}>
+        {content}
+      </button>
+    )
+  }
+
+  return (
+    <Link href={href} className={className_} onClick={handleClick}>
+      {content}
     </Link>
   )
 }

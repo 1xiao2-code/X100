@@ -1,484 +1,189 @@
 "use client"
 
-import type React from "react"
-import { useState, useCallback, useEffect, useRef } from "react"
+import { useMemo, useState } from "react"
 import Image from "next/image"
 import PhotoAlbum from "react-photo-album"
 import "react-photo-album/masonry.css"
-import { X, ChevronLeft, ChevronRight, Camera } from "lucide-react"
-import type { Photo } from "@/lib/types"
 import { motion } from "framer-motion"
 import { cn } from "@/lib/utils"
+import type { Photo } from "@/lib/types"
+import PhotoLightbox from "./photo-lightbox"
+
+/**
+ * 作品集的瀑布流相册。
+ *
+ * 这个组件只做三件事：过滤脏数据、把 Photo 转成 PhotoAlbum 需要的形状、
+ * 管住「灯箱开在第几张」。
+ *
+ * 曾经它同时装着 90 行内联 <style jsx global>、整套灯箱交互、
+ * 一份把 metadata 清空的数据转换。样式现在在 globals.css 第 5 段，
+ * 灯箱在 photo-lightbox.tsx，转换收在下面的 toAlbumPhoto 里。
+ */
 
 interface PhotoGalleryProps {
   photos: Photo[]
   className?: string
 }
 
-// Define types for the NextJsImageComponent props
-interface CustomPhotoProps {
+interface AlbumPhoto {
   src: string
   width: number
   height: number
-  blurDataUrl?: string
-  [key: string]: any
+  alt: string
+  key: string
+  /** 原始数据，渲染层要读 metadata */
+  source: Photo
 }
 
-interface ImageProps {
-  alt?: string
-  title?: string
-  sizes?: string
-  className?: string
-  onClick?: (event: React.MouseEvent) => void
+/**
+ * 把一张 Photo 转成 PhotoAlbum 的条目。
+ *
+ * 注意 metadata 是原样带过去的：之前这里新建了一个空 metadata 对象
+ * 盖掉真实数据，导致灯箱里永远是「还没有留下参数」——
+ * lib/collections 里那份 Pixel Renderer 9000 的参数一次都没显示过。
+ */
+function toAlbumPhoto(photo: Photo): AlbumPhoto {
+  return {
+    src: photo.src,
+    width: photo.width,
+    height: photo.height,
+    alt: photo.alt || "照片",
+    key: photo.id,
+    source: photo,
+  }
 }
 
-interface RenderPhotoProps {
-  photo: CustomPhotoProps
-  imageProps: ImageProps
-  wrapperStyle: React.CSSProperties
-}
-
-// Custom renderer for Next.js Image
-const NextJsImageComponent = ({ 
+/**
+ * 单张照片。
+ *
+ * v3 的 `render.photo` 替换的是**整个照片元素**，不是只换里面的 <img>：
+ * 库自带的、带 padding 和宽高的 `.react-photo-album--photo` 会被整个顶掉。
+ * 之前这里返回一个 `h-full` 的 div，父级（track）没有高度，于是每张图
+ * 都塌成 0 高，控制台一直报 `has "fill" and a height value of 0`。
+ *
+ * 所以尺寸必须自己给：宽高从渲染上下文里取，直接喂给 next/image 的
+ * width/height，让图片用自身比例撑开容器，而不是靠父级高度。
+ * 8px 内边距对应库的 `padding={8}`，去掉后列间距会消失。
+ */
+function AlbumPhotoCell({
   photo,
-  imageProps: { alt, title, sizes, className, onClick },
-  wrapperStyle,
-}: RenderPhotoProps) => {
+  width,
+  height,
+  onOpen,
+}: {
+  photo: AlbumPhoto
+  width: number
+  height: number
+  onOpen: () => void
+}) {
+  const [failed, setFailed] = useState(false)
+  const meta = photo.source.metadata
+
   return (
-    <div style={{ ...wrapperStyle, position: "relative" }} className="photo-scan">
-      <Image
-        fill
-        src={photo.src}
-        placeholder={photo.blurDataUrl ? "blur" : undefined}
-        blurDataURL={photo.blurDataUrl}
-        alt={alt || "照片"}
-        title={title}
-        sizes={sizes}
-        className={className}
-        onClick={onClick}
-        style={{ objectFit: "cover" }}
-        quality={85}
-      />
+    <div
+      className="group w-full cursor-pointer p-2 transition-transform duration-300 hover:scale-[1.02]"
+      onClick={onOpen}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault()
+          onOpen()
+        }
+      }}
+    >
+      {failed ? (
+        <div className="flex h-40 w-full items-center justify-center bg-muted text-muted-foreground text-xs">
+          图片加载失败
+        </div>
+      ) : (
+        <div className="photo-scan relative overflow-hidden border-2 border-[hsl(var(--neon)/0.45)] shadow-[0_0_0_1px_hsl(var(--background)/0.6),0_0_12px_-3px_hsl(var(--neon)/0.5)]">
+          <Image
+            src={photo.src}
+            alt={photo.alt}
+            width={width}
+            height={height}
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            className="block h-auto w-full object-cover"
+            onError={() => setFailed(true)}
+            quality={85}
+          />
+
+          {/* 悬停信息层。放在每张照片自己的容器里，而不是像以前那样
+              在网格外再铺 N 个 inset-0 的绝对定位块——那些块全叠在同一位置，
+              只有最后一个能看见。 */}
+          <div className="pointer-events-none absolute inset-0 flex items-end bg-gradient-to-t from-black/75 via-black/20 to-transparent p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+            <div className="min-w-0">
+              <p className="text-white text-sm mb-1 truncate">{photo.alt}</p>
+              {meta?.camera ? (
+                <p className="text-white/65 text-xs truncate">{meta.camera}</p>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
-  );
-};
+  )
+}
 
 export function PhotoGallery({ photos, className }: PhotoGalleryProps) {
-  const [error, setError] = useState<string | null>(null)
-  const [lightboxOpen, setLightboxOpen] = useState(false)
-  const [currentPhotoIndex, setCurrentPhotoIndex] = useState(0)
-  const lightboxRef = useRef<HTMLDivElement>(null)
-  const thumbnailsRef = useRef<HTMLDivElement>(null)
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
 
-  // Filter out invalid photos
-  const validPhotos = photos.filter(photo => {
-    if (!photo.src || !photo.width || !photo.height) {
-      console.warn('Invalid photo:', photo)
-      return false
-    }
-    return true
-  })
+  const validPhotos = useMemo(
+    () => photos.filter((photo) => Boolean(photo.src && photo.width && photo.height)),
+    [photos],
+  )
 
-  // Handle image error
-  const handlePhotoError = useCallback(() => {
-    console.error('Error loading photo')
-    setError('Failed to load some images. Please try refreshing the page.')
-  }, [])
-
-  if (error) {
-    return (
-      <div className="flex items-center justify-center p-8 text-red-500">
-        <p>{error}</p>
-      </div>
-    )
-  }
+  const albumPhotos = useMemo(() => validPhotos.map(toAlbumPhoto), [validPhotos])
 
   if (validPhotos.length === 0) {
     return (
-      <div className="flex items-center justify-center p-8 text-gray-500">
+      <div className="flex items-center justify-center p-8 text-muted-foreground">
         <p>这个像素世界还没有图</p>
       </div>
     )
   }
 
-  // Format photos for the PhotoAlbum component
-  const photoAlbumPhotos = validPhotos.map((photo, index) => {
-    const metadata = {
-      camera: "No capture data recorded",
-      focalLength: "",
-      aperture: "",
-      shutterSpeed: "",
-      iso: "",
-      lens: "",
-      takenAt: ""
-    }
-
-    return {
-      src: photo.src,
-      width: photo.width,
-      height: photo.height,
-      alt: photo.alt || "Photo",
-      photo: { ...photo, metadata },
-      key: photo.id || `photo-${index}-${photo.src}-${photo.width}-${photo.height}`,
-      onError: handlePhotoError,
-    }
-  })
-
-  // Lightbox handlers
-  const openLightbox = useCallback((index: number) => {
-    setCurrentPhotoIndex(index)
-    setLightboxOpen(true)
-    document.body.style.overflow = "hidden"
-  }, [])
-
-  const closeLightbox = useCallback(() => {
-    setLightboxOpen(false)
-    document.body.style.overflow = "auto"
-  }, [])
-
-  const goToPrevious = useCallback(() => {
-    setCurrentPhotoIndex((prevIndex) => (prevIndex === 0 ? validPhotos.length - 1 : prevIndex - 1))
-  }, [validPhotos.length])
-
-  const goToNext = useCallback(() => {
-    setCurrentPhotoIndex((prevIndex) => (prevIndex === validPhotos.length - 1 ? 0 : prevIndex + 1))
-  }, [validPhotos.length])
-
-  // Handle keyboard navigation
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (!lightboxOpen) return
-
-      if (e.key === "Escape") closeLightbox()
-      if (e.key === "ArrowLeft") goToPrevious()
-      if (e.key === "ArrowRight") goToNext()
-    }
-
-    window.addEventListener("keydown", handleKeyDown)
-    return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [lightboxOpen, closeLightbox, goToPrevious, goToNext])
-
-  // Scroll thumbnails to center the current photo
-  useEffect(() => {
-    if (lightboxOpen && thumbnailsRef.current) {
-      const thumbnailWidth = 80
-      const scrollPosition =
-        currentPhotoIndex * thumbnailWidth - thumbnailsRef.current.clientWidth / 2 + thumbnailWidth / 2
-
-      thumbnailsRef.current.scrollTo({
-        left: scrollPosition,
-        behavior: "smooth",
-      })
-    }
-  }, [currentPhotoIndex, lightboxOpen])
-
-  // Get the current photo safely
-  const currentPhoto = validPhotos[currentPhotoIndex] || validPhotos[0]
-
-  // Handle click on the lightbox background for navigation
-  const handleLightboxClick = (e: React.MouseEvent) => {
-    if (e.target !== e.currentTarget) return
-
-    const rect = lightboxRef.current?.getBoundingClientRect()
-    if (!rect) return
-
-    const x = e.clientX - rect.left
-    const width = rect.width
-
-    if (x < width / 3) {
-      goToPrevious()
-    } else if (x > (width * 2) / 3) {
-      goToNext()
-    }
-  }
-
   return (
     <>
-      <style jsx global>{`
-        .react-photo-album--photo-container {
-          position: relative !important;
-          overflow: hidden;
-          border-radius: 0 !important;
-          cursor: pointer;
-          transition: transform 0.3s;
-        }
-
-        .react-photo-album--image {
-          border-radius: 0 !important;
-        }
-
-        .react-photo-album--photo-container:hover {
-          transform: scale(1.02);
-          border-radius: 0 !important;
-        }
-
-        .react-photo-album--photo {
-          display: block !important;
-          box-sizing: border-box !important;
-          width: 100% !important;
-          height: 100% !important;
-          object-fit: cover !important;
-          border-radius: 0 !important;
-        }
-
-        .photo-metadata {
-          position: absolute;
-          bottom: 0;
-          left: 0;
-          right: 0;
-          padding: 1rem;
-          opacity: 0;
-          transition: opacity 0.3s;
-          pointer-events: none;
-          z-index: 10;
-        }
-
-        .react-photo-album--photo-container:hover .photo-metadata {
-          opacity: 1;
-        }
-
-        .react-photo-album--photo-container::after {
-          content: '';
-          position: absolute;
-          inset: 0;
-          background: linear-gradient(to top, rgba(0, 0, 0, 0.7) 0%, transparent 50%);
-          opacity: 0;
-          transition: opacity 0.3s;
-          pointer-events: none;
-          border-radius: 0;
-          z-index: 5;
-        }
-
-        .react-photo-album--photo-container:hover::after {
-          opacity: 1;
-        }
-
-        /* Ensure masonry layout maintains aspect ratio */
-        .react-photo-album--photo-container > div {
-          width: 100% !important;
-          height: 100% !important;
-          position: relative !important;
-        }
-
-        /* Force image to fill container */
-        .react-photo-album--photo-container img {
-          position: absolute !important;
-          top: 0 !important;
-          left: 0 !important;
-          width: 100% !important;
-          height: 100% !important;
-          object-fit: cover !important;
-          border-radius: 0 !important;
-        }
-
-        /* Mobile styles */
-        @media (max-width: 768px) {
-          .react-photo-album {
-            columns: 1 !important;
-          }
-        }
-
-        /* Additional styles for Next.js Image wrapper */
-        .next-js-img-wrapper {
-          position: relative;
-          width: 100%;
-          height: 100%;
-          border-radius: 0 !important;
-          overflow: hidden;
-        }
-      `}</style>
-
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-        <div className={cn('relative', className)}>
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+      >
+        <div className={cn("relative", className)}>
           <PhotoAlbum
-            photos={photoAlbumPhotos}
+            photos={albumPhotos}
             layout="masonry"
-            columns={(containerWidth) => {
-              if (containerWidth < 768) return 1;
-              return 3;
-            }}
+            columns={(containerWidth) => (containerWidth < 768 ? 1 : 3)}
             padding={8}
             spacing={8}
-            onClick={({ index }) => openLightbox(index)}
-            renderPhoto={NextJsImageComponent as any}
-            // Using "any" type to avoid TypeScript errors with third-party library
-            {...{
-              componentsProps: {
-                imageProps: {
-                  className: "object-cover rounded-none",
-                  sizes: "(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                }
-              }
-            } as any}
+            // react-photo-album v3 把自定义渲染收进了 render 对象，
+            // 旧的 renderPhoto prop 已经不存在。
+            // 第二个参数才是上下文（photo / index / 渲染尺寸）。
+            // key 必须自己带：库是直接 map 我们返回的节点，不会补 key。
+            render={{
+              photo: (_props, { photo, index, width, height }) => (
+                <AlbumPhotoCell
+                  key={(photo as AlbumPhoto).key}
+                  photo={photo as AlbumPhoto}
+                  width={width}
+                  height={height}
+                  onOpen={() => setLightboxIndex(index)}
+                />
+              ),
+            }}
           />
-          {/* Metadata overlays */}
-          {photoAlbumPhotos.map((photo, index) => (
-            <div
-              key={`metadata-${index}`}
-              className="photo-metadata"
-              style={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                right: 0,
-                bottom: 0,
-                pointerEvents: 'none',
-              }}
-            >
-              <div className="absolute bottom-0 left-0 right-0 p-4">
-                <p className="text-white text-sm mb-2">{photo.alt}</p>
-                {photo.photo.metadata && (
-                  <div className="bg-black/40 backdrop-blur-sm rounded-lg p-3 text-xs text-white/90">
-                    <div className="flex gap-1 mb-1">
-                      <Camera size={12} className="text-white/70" />
-                      <span>{photo.photo.metadata.camera || "Unknown camera"}</span>
-                    </div>
-                    <div className="grid grid-cols-2 gap-x-4 gap-y-1">
-                      {photo.photo.metadata.lens && (
-                        <div>
-                          <span className="text-white/70">Lens:</span> {photo.photo.metadata.lens}
-                        </div>
-                      )}
-                      {photo.photo.metadata.aperture && (
-                        <div>
-                          <span className="text-white/70">Aperture:</span> {photo.photo.metadata.aperture}
-                        </div>
-                      )}
-                      {photo.photo.metadata.shutterSpeed && (
-                        <div>
-                          <span className="text-white/70">Shutter:</span> {photo.photo.metadata.shutterSpeed}
-                        </div>
-                      )}
-                      {photo.photo.metadata.iso && (
-                        <div>
-                          <span className="text-white/70">ISO:</span> {photo.photo.metadata.iso}
-                        </div>
-                      )}
-                      {photo.photo.metadata.focalLength && (
-                        <div>
-                          <span className="text-white/70">Focal Length:</span> {photo.photo.metadata.focalLength}
-                        </div>
-                      )}
-                      {photo.photo.metadata.takenAt && (
-                        <div>
-                          <span className="text-white/70">Date:</span> {photo.photo.metadata.takenAt}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          ))}
         </div>
       </motion.div>
 
-      {/* Lightbox */}
-      {lightboxOpen && (
-        <div className="fixed inset-0 z-50 bg-black/95 flex flex-col items-center justify-center">
-          <button
-            className="absolute top-4 right-4 text-white p-2 rounded-full bg-black/20 hover:bg-black/40 transition-colors z-30"
-            onClick={closeLightbox}
-          >
-            <X size={24} />
-            <span className="sr-only">关闭</span>
-          </button>
-
-          {/* Main image container */}
-          <div
-            ref={lightboxRef}
-            className="relative w-full h-[calc(100%-120px)] flex items-center justify-center p-4 cursor-pointer"
-            onClick={handleLightboxClick}
-          >
-            <div className="relative max-h-full max-w-[90vw] z-10">
-              <Image
-                src={currentPhoto.src || "/placeholder.svg"}
-                alt={currentPhoto.alt || "照片"}
-                width={currentPhoto.width}
-                height={currentPhoto.height}
-                className="max-h-[calc(100vh-180px)] max-w-[90vw] object-contain"
-                quality={90}
-              />
-              <div className="absolute bottom-0 left-0 right-0 bg-black/60 p-4 text-white">
-                <div className="flex justify-between items-center mt-2">
-                  <p className="text-sm text-white/70">
-                    {currentPhotoIndex + 1} of {validPhotos.length}
-                  </p>
-                  {currentPhoto.metadata && (
-                    <div className="flex items-center gap-2 text-sm text-white/70">
-                      <Camera size={14} />
-                      {/* <span>{currentPhoto.metadata.camera}</span> */}
-                      <span>X100 像素渲染</span>
-                      {currentPhoto.metadata.focalLength && <span>| {currentPhoto.metadata.focalLength}</span>}
-                      <span>|</span>
-                      {currentPhoto.metadata.aperture && <span>| {currentPhoto.metadata.aperture}</span>}
-                      <span>|</span>
-                      {currentPhoto.metadata.shutterSpeed && <span>| {currentPhoto.metadata.shutterSpeed}</span>}
-                      {currentPhoto.metadata.iso && <span>| ISO {currentPhoto.metadata.iso}</span>}
-                      {(!currentPhoto.metadata.camera && !currentPhoto.metadata.focalLength && !currentPhoto.metadata.aperture && !currentPhoto.metadata.shutterSpeed && !currentPhoto.metadata.iso) && (
-                        <span>这个像素世界还没有留下参数</span>
-                      )}
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Thumbnail strip */}
-          <div className="relative w-full h-[100px] bg-black/50 flex items-center justify-center">
-            {/* Left scroll button */}
-            <button
-              className="absolute left-2 z-10 text-white p-2 rounded-full bg-black/20 hover:bg-black/40 transition-colors"
-              onClick={goToPrevious}
-              aria-label="上一张"
-            >
-              <ChevronLeft size={20} />
-            </button>
-
-            {/* Thumbnails container */}
-            <div
-              ref={thumbnailsRef}
-              className="flex overflow-x-auto hide-scrollbar py-3 px-12 max-w-full"
-              style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-            >
-              {validPhotos.map((photo, index) => (
-                <div
-                  key={`thumb-${index}`}
-                  className={`relative flex-shrink-0 mx-1 cursor-pointer transition-all duration-200 ${
-                    index === currentPhotoIndex
-                      ? "border-2 border-white scale-110 z-10"
-                      : "border border-transparent opacity-60 hover:opacity-100"
-                  }`}
-                  onClick={() => setCurrentPhotoIndex(index)}
-                >
-                  <div className="w-[70px] h-[70px] relative">
-                    <Image
-                      src={photo.src || "/placeholder.svg"}
-                      alt={`第 ${index + 1} 张缩略图`}
-                      fill
-                      className="object-cover rounded"
-                      sizes="70px"
-                      quality={50}
-                    />
-                  </div>
-                  {index === currentPhotoIndex && (
-                    <div className="absolute inset-0 bg-white/20 rounded pointer-events-none" />
-                  )}
-                </div>
-              ))}
-            </div>
-
-            {/* Right scroll button */}
-            <button
-              className="absolute right-2 z-10 text-white p-2 rounded-full bg-black/20 hover:bg-black/40 transition-colors"
-              onClick={goToNext}
-              aria-label="下一张"
-            >
-              <ChevronRight size={20} />
-            </button>
-          </div>
-        </div>
+      {lightboxIndex !== null && (
+        <PhotoLightbox
+          photos={validPhotos}
+          index={lightboxIndex}
+          onIndexChange={setLightboxIndex}
+          onClose={() => setLightboxIndex(null)}
+        />
       )}
     </>
   )

@@ -1,0 +1,324 @@
+/* 街机层（魂斗罗）与隐藏房间
+   共 321 行。
+   由 app/globals.css 按段拆出，加载顺序见 app/layout.tsx。 */
+
+/* ════════════════════════════════════════════════════════════════════
+   街机层 · 魂斗罗
+   ————————————————————————————————————————————————————————————————————
+   右下角桌宠点右键拉起的 NES 街机。它不跟随站点主题：深色是刻意的，
+   霓虹描边 + CRT 扫描线在这块画面上比浅色底更像一台真的机器。
+   层级 80，压在所有内容之上（桌宠是 60）。
+   ════════════════════════════════════════════════════════════════════ */
+
+.arcade {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 3vh 4vw;
+  background: radial-gradient(circle at 50% 38%, hsl(232 62% 11% / 0.93), hsl(232 72% 3% / 0.975));
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  animation: arcade-fade-in 200ms ease-out;
+}
+
+@keyframes arcade-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 宽度由高度反推：整台机器永远装得进视口，画布不会被竖向截断 */
+.arcade__stage {
+  width: min(92vw, 720px, calc(62vh * 256 / 240));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: hsl(232 42% 7% / 0.985);
+  border: 2px solid hsl(var(--neon) / 0.55);
+  box-shadow:
+    inset 0 0 0 1px hsl(0 0% 0% / 0.5),
+    0 0 34px -8px hsl(var(--neon) / 0.6),
+    0 42px 84px -46px #000;
+  animation: arcade-stage-in 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes arcade-stage-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.arcade__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.arcade__title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--font-boutique), var(--font-pixel), sans-serif;
+  line-height: 1;
+}
+
+.arcade__title b {
+  font-size: 15px;
+  letter-spacing: 0.16em;
+  color: hsl(var(--neon));
+  text-shadow: 0 0 12px hsl(var(--neon) / 0.75);
+}
+
+.arcade__title em {
+  font-style: normal;
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  color: hsl(0 0% 100% / 0.4);
+}
+
+.arcade__actions {
+  display: flex;
+  gap: 6px;
+}
+
+.arcade__actions button {
+  padding: 4px 10px;
+  font-family: var(--font-boutique), var(--font-pixel), sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: hsl(0 0% 100% / 0.82);
+  background: hsl(232 38% 13%);
+  border: 1px solid hsl(var(--neon) / 0.38);
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.arcade__actions button:hover:not(:disabled) {
+  color: #fff;
+  background: hsl(var(--neon) / 0.18);
+  border-color: hsl(var(--neon) / 0.85);
+}
+
+.arcade__actions button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.arcade__screen {
+  position: relative;
+  background: #000;
+  border: 2px solid hsl(var(--neon) / 0.32);
+  line-height: 0;
+}
+
+.arcade__screen canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 256 / 240;
+  /* 像素画放大必须是硬边，插值一开就糊成水彩 */
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* CRT 扫描线：够淡才像玻璃，重一点就变成脏 */
+.arcade__scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    hsl(0 0% 0% / 0.24) 0 1px,
+    transparent 1px 3px
+  );
+  opacity: 0.5;
+  mix-blend-mode: multiply;
+}
+
+.arcade__veil {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  background: hsl(232 62% 5% / 0.88);
+  font-family: var(--font-boutique), var(--font-pixel), sans-serif;
+  font-size: 12px;
+  line-height: 1.7;
+  letter-spacing: 0.18em;
+  text-align: center;
+  color: hsl(var(--neon));
+}
+
+.arcade__veil--error {
+  color: hsl(0 82% 68%);
+}
+
+.arcade__veil button {
+  padding: 5px 14px;
+  font-family: inherit;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: hsl(0 0% 100% / 0.9);
+  background: hsl(232 38% 13%);
+  border: 1px solid hsl(var(--neon) / 0.5);
+  cursor: pointer;
+}
+
+.arcade__hint {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-family: var(--font-boutique), var(--font-pixel), sans-serif;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: hsl(0 0% 100% / 0.45);
+}
+
+.arcade__hint kbd {
+  display: inline-block;
+  margin-right: 3px;
+  padding: 1px 4px;
+  font-family: inherit;
+  font-size: 9px;
+  color: hsl(var(--neon) / 0.92);
+  background: hsl(232 38% 13%);
+  border: 1px solid hsl(var(--neon) / 0.28);
+}
+
+.arcade__note {
+  font-family: var(--font-boutique), var(--font-pixel), sans-serif;
+  font-size: 8px;
+  letter-spacing: 0.06em;
+  color: hsl(0 0% 100% / 0.24);
+}
+
+/* 水里的耳语：极淡，一呼一吸。只有真跳进水里的人才看得见。 */
+.arcade__whisper {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  margin: 0;
+  padding: 2px 8px;
+  font-family: var(--font-boutique), var(--font-pixel), sans-serif;
+  font-size: 8px;
+  line-height: 1.6;
+  letter-spacing: 0.16em;
+  color: hsl(190 100% 84% / 0.6);
+  background: hsl(232 62% 5% / 0.45);
+  border: 1px solid hsl(var(--neon) / 0.16);
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: arcade-whisper 3.4s ease-in-out infinite;
+}
+
+@keyframes arcade-whisper {
+  0%,
+  100% {
+    opacity: 0.16;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+/* ── 隐藏房间 ──
+   掉下去的那一下：从放大 + 虚焦收紧到正常，像是真的穿过了水面。 */
+.arcade__secret {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #05060a;
+  animation: arcade-secret-drop 560ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes arcade-secret-drop {
+  from {
+    opacity: 0;
+    transform: scale(1.22);
+    filter: blur(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+/* 画面上不放任何覆盖层：没有暗角、没有扫描线、没有标题面板。
+   这是玩家自己找到的录像，就该完整、干净地播。 */
+.arcade__secret-screen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* 整帧铺满，不裁边、不降采样、不压暗。 */
+.arcade__secret-screen canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.arcade__secret-src {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 唯一的 UI：右下角一个很小的退出口。压得很暗，鼠标放上去才亮。 */
+.arcade__secret-exit {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 3;
+  padding: 4px 9px 3px;
+  font-family: var(--font-pixel), var(--font-boutique), sans-serif;
+  font-size: 8px;
+  line-height: 1.6;
+  letter-spacing: 0.12em;
+  color: hsl(0 0% 100% / 0.3);
+  background: hsl(232 62% 4% / 0.5);
+  border: 1px solid hsl(0 0% 100% / 0.1);
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 160ms ease, color 140ms ease, background 140ms ease, border-color 140ms ease;
+}
+
+.arcade__secret-exit:hover,
+.arcade__secret-exit:focus-visible {
+  opacity: 1;
+  color: hsl(0 0% 100% / 0.92);
+  background: hsl(232 62% 4% / 0.85);
+  border-color: hsl(var(--neon) / 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arcade,
+  .arcade__stage,
+  .arcade__secret,
+  .arcade__whisper {
+    animation: none;
+  }
+}

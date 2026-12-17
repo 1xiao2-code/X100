@@ -3,15 +3,13 @@ import { notFound } from "next/navigation"
 import { CollectionContent } from "./collection-content"
 
 interface Props {
-  params: {
-    slug: string
-  }
+  /** Next 15 起动态路由的 params 是 Promise，必须 await。 */
+  params: Promise<{ slug: string }>
 }
 
 export default async function CollectionPage({ params }: Props) {
-  // Ensure params is properly awaited
-  const slug = params.slug
-  const collection = await getCollection(slug)
+  const { slug } = await params
+  const collection = getCollection(slug)
 
   if (!collection) {
     notFound()

@@ -1,0 +1,95 @@
+/* 8-bit 背景音乐的 SND 开关
+   由 app/globals.css 按段拆出，加载顺序见 app/layout.tsx。 */
+
+.snd-toggle {
+  position: fixed;
+  left: calc(18px + env(safe-area-inset-left, 0px));
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  z-index: 70;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  color: hsl(var(--neon));
+  background: hsl(var(--background) / 0.82);
+  border: 2px solid hsl(var(--neon) / 0.75);
+  box-shadow: 0 0 14px -4px hsl(var(--neon) / 0.6);
+  backdrop-filter: blur(4px);
+  transition:
+    color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.snd-toggle:hover {
+  border-color: hsl(var(--neon));
+  box-shadow: 0 0 18px -3px hsl(var(--neon) / 0.85);
+}
+
+/* 静音态：退成灰色，不加发光 */
+.snd-toggle[data-on="false"] {
+  color: hsl(var(--muted-foreground));
+  border-color: hsl(var(--border) / 0.55);
+  box-shadow: none;
+}
+
+/* 三根像素均衡条：播放时按 4 帧跳，和芯片音乐的步进感一致 */
+.snd-toggle__eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  width: 10px;
+  height: 10px;
+}
+
+.snd-toggle__eq i {
+  display: block;
+  width: 2px;
+  height: 10px;
+  background: currentColor;
+  transform-origin: bottom;
+  transform: scaleY(0.25);
+}
+
+.snd-toggle[data-on="true"] .snd-toggle__eq i {
+  animation: snd-eq 0.72s steps(4, end) infinite;
+}
+.snd-toggle[data-on="true"] .snd-toggle__eq i:nth-child(1) {
+  animation-delay: -0.1s;
+}
+.snd-toggle[data-on="true"] .snd-toggle__eq i:nth-child(2) {
+  animation-delay: -0.42s;
+}
+.snd-toggle[data-on="true"] .snd-toggle__eq i:nth-child(3) {
+  animation-delay: -0.26s;
+}
+
+@keyframes snd-eq {
+  0% {
+    transform: scaleY(0.25);
+  }
+  25% {
+    transform: scaleY(0.9);
+  }
+  50% {
+    transform: scaleY(0.45);
+  }
+  75% {
+    transform: scaleY(1);
+  }
+  100% {
+    transform: scaleY(0.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snd-toggle[data-on="true"] .snd-toggle__eq i {
+    animation: none;
+    transform: scaleY(0.7);
+  }
+}

@@ -1,22 +1,24 @@
 "use client"
 
-import Link from "next/link"
-import Image from "next/image"
-import { ArrowRight } from "lucide-react"
-import { getVisibleTags } from "@/lib/collections"
-import { tagLabel } from "@/lib/labels"
-import { motion } from "framer-motion"
-import { useShutterSound } from "./sound-effects"
-import CollectionEyebrow from "./collection-eyebrow"
 import { useCollectionFilter } from "@/hooks/use-collection-filter"
+import { groupCollections } from "@/lib/collection-groups"
+import CollectionCard from "./collection-card"
+
+/**
+ * /showcase 的作品集列表。
+ *
+ * 筛选与排序在 useCollectionFilter 里（走 URL 参数），
+ * 分组在 lib/collection-groups 里，卡片在 CollectionCard 里。
+ * 这里只剩「按组摆出来」这一件事。
+ */
+
+/** 每组 7 个：1 张大卡 + 6 张常规卡，正好铺满三列两行。 */
+const GROUP_SIZE = 7
 
 export default function CollectionGrid() {
-  // 筛选与排序统一交给 hook（关键词走 lib/search.ts 的同一套打分）。
-  // 这里不再自己 useState + useEffect 过滤，省掉一次「先渲染全量、再闪成结果」。
-  const { collections: filteredCollections } = useCollectionFilter()
-  const { playShutterSound } = useShutterSound()
+  const { collections: filtered } = useCollectionFilter()
 
-  if (filteredCollections.length === 0) {
+  if (filtered.length === 0) {
     return (
       <div className="text-center py-12">
         <h3 className="text-xl font-medium mb-2">没有找到像素世界</h3>
@@ -25,140 +27,16 @@ export default function CollectionGrid() {
     )
   }
 
-  // Group collections into sets of 7 (1 featured + 6 regular)
-  const groupedCollections = []
-  for (let i = 0; i < filteredCollections.length; i += 7) {
-    const group = filteredCollections.slice(i, i + 7)
-    if (group.length > 0) {
-      groupedCollections.push(group)
-    }
-  }
-
   return (
     <div className="space-y-16">
-      {groupedCollections.map((group, groupIndex) => (
+      {groupCollections(filtered, GROUP_SIZE).map((group, groupIndex) => (
         <div key={`group-${groupIndex}`} className="space-y-8">
-          {/* Featured Collection */}
-          {group.length > 0 && (
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              viewport={{ once: true }}
-              whileHover={{ y: -5, transition: { duration: 0.2 } }}
-              className="w-full"
-            >
-              <Link href={`/collections/${group[0].slug}`} className="group block" onClick={playShutterSound}>
-                <div className="relative overflow-hidden bg-black shadow-lg border-2 border-neon shadow-[0_0_20px_-6px_hsl(var(--neon)/0.5)]">
-                  {/* Image container with overlay */}
-                  <div className="photo-scan relative h-[400px] md:h-[500px] w-full overflow-hidden">
-                    <Image
-                      src={group[0].coverImage || "/placeholder.svg?height=1200&width=2000"}
-                      alt={group[0].title}
-                      fill
-                      className="object-cover transition-transform duration-700 group-hover:scale-105 group-hover:opacity-90"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent opacity-80 group-hover:opacity-90 transition-opacity duration-300" />
-                  </div>
+          <CollectionCard collection={group[0]} variant="banner" />
 
-                  {/* Content positioned at the bottom */}
-                  <div className="absolute bottom-0 left-0 right-0 p-8 md:p-10">
-                    <div className="flex flex-wrap gap-2 mb-4">
-                      <span className="px-3 py-1 rounded-full text-xs bg-white/30 text-white backdrop-blur-sm">
-                        精选世界
-                      </span>
-                      {getVisibleTags(group[0]).map((tag) => (
-                        <span
-                          key={tag}
-                          className="px-3 py-1 rounded-full text-xs bg-white/20 text-white backdrop-blur-sm"
-                        >
-                          {tagLabel(tag)}
-                        </span>
-                      ))}
-                    </div>
-                    <CollectionEyebrow
-                      category={group[0].category}
-                      year={group[0].year}
-                      className="mb-2"
-                    />
-                    <h3 className="text-3xl md:text-4xl text-white mb-3 group-hover:text-white/90 transition-colors">
-                      {group[0].title}
-                    </h3>
-                    <p className="text-white/80 mb-6 max-w-2xl text-sm md:text-base group-hover:text-white/90 transition-colors">
-                      {group[0].description}
-                    </p>
-                    <div className="inline-flex items-center gap-2 text-white border-b border-white/30 pb-1 group-hover:border-white transition-colors">
-                      <span>进入世界</span>
-                      <ArrowRight
-                        size={16}
-                        className="transform translate-x-0 transition-transform duration-300 group-hover:translate-x-2"
-                      />
-                    </div>
-                  </div>
-                </div>
-              </Link>
-            </motion.div>
-          )}
-
-          {/* Regular Collections Grid */}
           {group.length > 1 && (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
               {group.slice(1).map((collection, index) => (
-                <motion.div
-                  key={collection.slug}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: index * 0.1 }}
-                  viewport={{ once: true }}
-                  whileHover={{ y: -5, transition: { duration: 0.2 } }}
-                  className="h-full"
-                >
-                  <Link href={`/collections/${collection.slug}`} className="group block h-full" onClick={playShutterSound}>
-                    <div className="relative h-full overflow-hidden bg-black shadow-md border border-neon/50">
-                      {/* Image container with overlay */}
-                      <div className="photo-scan relative h-80 w-full overflow-hidden">
-                        <Image
-                          src={collection.coverImage || "/placeholder.svg?height=600&width=800"}
-                          alt={collection.title}
-                          fill
-                          className="object-cover transition-transform duration-700 group-hover:scale-110 group-hover:opacity-80"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-70 group-hover:opacity-90 transition-opacity duration-300" />
-                      </div>
-
-                      {/* Content positioned at the bottom */}
-                      <div className="absolute bottom-0 left-0 right-0 p-6 transform translate-y-0 group-hover:translate-y-0 transition-transform duration-300">
-                        <CollectionEyebrow
-                          category={collection.category}
-                          year={collection.year}
-                          className="mb-2"
-                        />
-                        <h3 className="text-2xl text-white mb-2 group-hover:text-white/90 transition-colors">
-                          {collection.title}
-                        </h3>
-                        <p className="text-white/80 mb-4 line-clamp-2 text-sm group-hover:text-white/90 transition-colors">
-                          {collection.description}
-                        </p>
-                        <div className="flex justify-between items-center">
-                          <div className="flex flex-wrap gap-2">
-                            {getVisibleTags(collection).map((tag) => (
-                              <span
-                                key={tag}
-                                className="px-2 py-1 rounded-full text-xs bg-white/20 text-white backdrop-blur-sm"
-                              >
-                                {tagLabel(tag)}
-                              </span>
-                            ))}
-                          </div>
-                          <ArrowRight
-                            size={18}
-                            className="text-white opacity-0 -translate-x-2 transition-all duration-300 group-hover:opacity-100 group-hover:translate-x-0"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </Link>
-                </motion.div>
+                <CollectionCard key={collection.slug} collection={collection} index={index} />
               ))}
             </div>
           )}

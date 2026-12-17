@@ -10,9 +10,7 @@ import { motion } from "framer-motion"
 import type { Collection } from "@/lib/types"
 import { useEffect } from "react"
 import { capture } from "@/lib/analytics"
-import FeaturedCollections from "@/components/featured-collections"
-import AnimatedButton from "@/components/animated-button"
-import { ArrowRight } from "lucide-react"
+import FeaturedCollectionsSection from "@/components/featured-collections-section"
 
 interface Props {
   collection: Collection
@@ -84,32 +82,7 @@ export function CollectionContent({ collection }: Props) {
       </section>
 
       {/* Featured Collections */}
-      <section className="mt-20 mb-20 py-20 px-4 md:px-8">
-        <div className="max-w-7xl mx-auto">
-          <motion.div
-            className="text-center mb-12"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            viewport={{ once: true }}
-          >
-            <h2 className="text-3xl md:text-4xl mb-4">精选世界</h2>
-            <p className="text-foreground max-w-2xl mx-auto">挑了几个最常被翻开的像素世界。</p>
-          </motion.div>
-          <FeaturedCollections />
-          <motion.div
-            className="text-center mt-12"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-            viewport={{ once: true }}
-          >
-            <AnimatedButton href="/showcase" variant="primary" icon={<ArrowRight size={18} />}>
-              查看全部世界
-            </AnimatedButton>
-          </motion.div>
-        </div>
-      </section>
+      <FeaturedCollectionsSection />
     </div>
   )
 } 

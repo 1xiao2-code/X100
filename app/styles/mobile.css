@@ -1,0 +1,206 @@
+/* 手机端：触屏基础、桌宠与街机手柄
+   共 203 行。
+   由 app/globals.css 按段拆出，加载顺序见 app/layout.tsx。 */
+
+/* ── 手机端基础 ────────────────────────────────────────────────
+   1) 触屏没有 hover：点按不要留下灰色高亮块
+   2) 统一 touch-action，去掉 300ms 点击延迟和双击缩放
+   3) 刘海屏安全区（配合 viewportFit: cover）
+   4) iOS 对字体小于 16px 的输入框会在聚焦时强制放大页面，
+      这条必须在移动端把输入字号提上去，否则点一下表单整页就缩放 */
+@media (max-width: 767px) {
+  body {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  a,
+  button,
+  [role="button"],
+  label[for] {
+    touch-action: manipulation;
+  }
+
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+
+  header.header-height {
+    top: max(0.5rem, env(safe-area-inset-top));
+    left: max(0.5rem, env(safe-area-inset-left));
+    right: max(0.5rem, env(safe-area-inset-right));
+  }
+}
+
+/* ── 桌宠：手机版 ────────────────────────────────────────────
+   1) 54px，别在窄屏上盖掉内容
+   2) 贴近屏幕右下，避开内容区
+   3) 触屏没有 hover，把「方向键移动」换成「拖动」
+   4) 读数卡里给一个「玩魂斗罗」按钮——手机上没有右键 */
+.x100-pet__keys-touch {
+  display: none;
+}
+
+.x100-pet__arcade {
+  display: block;
+  width: 100%;
+  margin: 7px 0 3px;
+  padding: 5px 8px 4px;
+  font-family: var(--font-boutique), var(--font-pixel), sans-serif;
+  font-size: 9px;
+  line-height: 1.5;
+  letter-spacing: 0.14em;
+  text-align: center;
+  color: hsl(var(--neon));
+  background: hsl(var(--neon) / 0.08);
+  border: 1px solid hsl(var(--neon) / 0.35);
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.x100-pet__arcade:hover,
+.x100-pet__arcade:focus-visible {
+  background: hsl(var(--neon) / 0.18);
+  border-color: hsl(var(--neon) / 0.8);
+}
+
+@media (max-width: 767px) {
+  .x100-pet {
+    --pet-size: 54px;
+  }
+
+  /* 外层容器收到 54px，但按钮本身是死写的 72px——不跟着改，
+     相机右半边和底部会被屏幕边缘切掉（实测 right 396 > 视口 390）。 */
+  .x100-pet__body {
+    width: var(--pet-size);
+    height: var(--pet-size);
+  }
+
+  .x100-pet__keys-move,
+  .x100-pet__keys-arcade {
+    display: none;
+  }
+
+  .x100-pet__keys-touch {
+    display: block;
+  }
+
+  .x100-pet__card {
+    width: min(76vw, 250px);
+  }
+}
+
+/* ── 街机触屏手柄 ────────────────────────────────────────────
+   魂斗罗原本靠键盘，手机上完全没有操作入口。
+   这里给十字键 + A/B + START，用 Pointer Events 处理多点触控，
+   所以「按着方向 + 同时射击」是可以的。 */
+.arcade__pad {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-top: 2px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.arcade__dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 44px);
+  grid-template-rows: repeat(3, 44px);
+  gap: 3px;
+}
+
+.arcade__key {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font-family: var(--font-pixel), var(--font-boutique), sans-serif;
+  font-size: 11px;
+  line-height: 1;
+  color: hsl(var(--neon));
+  background: hsl(232 46% 10%);
+  border: 2px solid hsl(var(--neon) / 0.42);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.arcade__key:active {
+  background: hsl(var(--neon) / 0.24);
+  border-color: hsl(var(--neon));
+}
+
+.arcade__key--up {
+  grid-area: 1 / 2 / 2 / 3;
+}
+
+.arcade__key--left {
+  grid-area: 2 / 1 / 3 / 2;
+}
+
+.arcade__key--right {
+  grid-area: 2 / 3 / 3 / 4;
+}
+
+.arcade__key--down {
+  grid-area: 3 / 2 / 4 / 3;
+}
+
+.arcade__faces {
+  display: grid;
+  grid-template-columns: repeat(2, 50px);
+  gap: 8px;
+  align-items: center;
+}
+
+.arcade__key--a,
+.arcade__key--b {
+  height: 50px;
+  border-radius: 50%;
+  font-size: 14px;
+}
+
+.arcade__key--start {
+  grid-column: 1 / -1;
+  height: 26px;
+  font-size: 9px;
+  letter-spacing: 0.16em;
+}
+
+/* 只有手指操作的设备才显示手柄。带鼠标的笔记本不会多出这一块。 */
+@media (pointer: coarse) {
+  .arcade__pad {
+    display: flex;
+  }
+
+  /* 既然用手玩了，键位说明和版权小字就可以让位给手柄 */
+  .arcade__hint,
+  .arcade__note {
+    display: none;
+  }
+
+  .arcade__stage {
+    width: min(94vw, calc(50vh * 256 / 240));
+    gap: 6px;
+  }
+}
+
+/* 横屏手机：高度紧张，整台机器再小一号 */
+@media (pointer: coarse) and (max-height: 520px) {
+  .arcade__dpad {
+    grid-template-columns: repeat(3, 36px);
+    grid-template-rows: repeat(3, 36px);
+  }
+
+  .arcade__faces {
+    grid-template-columns: repeat(2, 42px);
+  }
+
+  .arcade__key--a,
+  .arcade__key--b {
+    height: 42px;
+  }
+}

@@ -1,0 +1,359 @@
+/* 开场动画（Boot Screen）+ 自定义光标
+   由 app/globals.css 按段拆出，加载顺序见 app/layout.tsx。 */
+
+/* ════════════════════════════════════════════════════════════════════
+   开场动画 —— ranit.in 式像素读条
+   ————————————————————————————————————————————————————————————————————
+   版式取自参考站 ranit.in 的加载页：顶部 PLAYER 1 小标、双色像素大标题、
+   正中的像素角色、描边读条 + LOADING %、底部一句 tagline。
+   角色换成 X100 的桌宠相机（复用 X100CameraArt 的 SVG，不重画），
+   配色从参考站的绿/橙改成站点的青/品红霓虹，底仍是深空蓝黑。
+   ════════════════════════════════════════════════════════════════════ */
+
+.boot-screen {
+  --boot-cyan: #7df9ff;
+  --boot-magenta: #ff6ad5;
+  --boot-amber: #ffcf6b;
+  --boot-text: #d7e9ff;
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: var(--boot-text);
+  background: radial-gradient(
+    120% 85% at 50% 36%,
+    hsl(228 46% 12%) 0%,
+    hsl(232 48% 6%) 56%,
+    hsl(234 55% 3%) 100%
+  );
+  isolation: isolate;
+}
+
+/* 退出：整屏从下往上一格一格收掉，steps 保留像素感 */
+.boot-screen--exit {
+  animation: boot-wipe 540ms steps(6, end) forwards;
+  pointer-events: none;
+}
+
+@keyframes boot-wipe {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+
+/* 柔光：中心一圈青色的呼吸 */
+.boot-screen__glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(46% 38% at 50% 46%, hsl(187 100% 60% / 0.11), transparent 72%);
+  animation: boot-glow 5s ease-in-out infinite;
+}
+
+@keyframes boot-glow {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* 网格：与全站背景同一套 32px 呼吸网格 */
+.boot-screen__grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(hsl(187 100% 65% / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(187 100% 65% / 0.05) 1px, transparent 1px);
+  background-size: 32px 32px;
+  animation: boot-grid 7s ease-in-out infinite;
+}
+
+@keyframes boot-grid {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.boot-screen__scan {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 2px,
+    hsl(187 100% 65% / 0.035) 2px,
+    hsl(187 100% 65% / 0.035) 4px
+  );
+}
+
+.boot-screen__inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 640px;
+  padding: 0 20px;
+  text-align: center;
+}
+
+.boot-screen__caption {
+  margin: 0 0 24px;
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  letter-spacing: 0.26em;
+  color: var(--boot-amber);
+  opacity: 0.85;
+}
+
+/* 双色大标题：X100 用青，.EXE 用品红，硬阴影加一点像素厚度 */
+.boot-screen__title {
+  display: flex;
+  align-items: baseline;
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-weight: 700;
+  font-size: clamp(44px, 9vw, 86px);
+  line-height: 1;
+  letter-spacing: 0.03em;
+}
+
+.boot-screen__title-main {
+  color: var(--boot-cyan);
+  text-shadow:
+    0 0 22px hsl(187 100% 60% / 0.55),
+    3px 3px 0 hsl(187 60% 18% / 0.9);
+}
+
+.boot-screen__title-sub {
+  color: var(--boot-magenta);
+  text-shadow:
+    0 0 22px hsl(300 100% 65% / 0.5),
+    3px 3px 0 hsl(300 50% 20% / 0.9);
+}
+
+/* 桌宠舞台：尺寸放大，保留原来的像素块机身 */
+.boot-pet {
+  --x100-accent: var(--boot-cyan);
+  --x100-tint: var(--boot-cyan);
+  position: relative;
+  width: clamp(116px, 16vw, 148px);
+  aspect-ratio: 1;
+  margin: 34px 0 28px;
+}
+
+.boot-pet svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* 脚下的像素光斑 */
+.boot-pet__shadow {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: -8px;
+  height: 10px;
+  background: hsl(187 100% 62% / 0.22);
+  box-shadow: 0 0 18px 4px hsl(187 100% 62% / 0.18);
+  z-index: -1;
+}
+
+/* 待机：两帧小跳，像像素游戏里的站立动画 */
+.boot-pet .x100-pet__camera {
+  animation: boot-pet-bob 0.9s steps(2, end) infinite;
+}
+
+@keyframes boot-pet-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+/* 眨眼：偶尔压扁取景器眼睛 */
+.boot-pet .x100-pet__eye {
+  animation: boot-pet-blink 2.8s steps(1, end) infinite;
+}
+
+@keyframes boot-pet-blink {
+  0%,
+  88%,
+  100% {
+    transform: scaleY(1);
+  }
+  90%,
+  95% {
+    transform: scaleY(0.12);
+  }
+}
+
+/* 读满：蹦一下再收屏 */
+.boot-pet--ready .x100-pet__camera {
+  animation: boot-pet-hop 460ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+@keyframes boot-pet-hop {
+  0% {
+    transform: translateY(0) scale(1, 1);
+  }
+  22% {
+    transform: translateY(2px) scale(1.06, 0.9);
+  }
+  52% {
+    transform: translateY(-8px) scale(0.96, 1.06);
+  }
+  80% {
+    transform: translateY(1px) scale(1.03, 0.96);
+  }
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+
+/* 描边读条 + LOADING % */
+.boot-progress {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: min(360px, 70vw);
+}
+
+.boot-bar {
+  position: relative;
+  width: 100%;
+  height: 26px;
+  padding: 3px;
+  border: 2px solid hsl(210 70% 92% / 0.9);
+  background: hsl(232 50% 4% / 0.65);
+  box-shadow:
+    0 0 0 2px hsl(232 50% 3% / 0.9),
+    0 0 22px -6px hsl(187 100% 60% / 0.7);
+}
+
+/* 青→品红渐变 + 硬边分段条纹（条纹层放上面，半透明压暗） */
+.boot-bar__fill {
+  height: 100%;
+  background-color: #7df9ff;
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 5px, hsl(232 50% 4% / 0.45) 5px 7px),
+    linear-gradient(90deg, #46e2ff 0%, #7df9ff 55%, #ff6ad5 130%);
+  box-shadow: 0 0 12px hsl(187 100% 60% / 0.65);
+  transition: width 90ms linear;
+}
+
+.boot-progress__text {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  color: var(--boot-amber);
+}
+
+.boot-progress__num {
+  display: inline-block;
+  min-width: 3.2ch;
+  color: var(--boot-text);
+  text-align: right;
+}
+
+.boot-screen__tagline {
+  margin: 32px 0 0;
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: hsl(210 40% 78% / 0.5);
+}
+
+@media (max-width: 640px) {
+  .boot-screen__caption {
+    margin-bottom: 18px;
+  }
+  .boot-pet {
+    margin: 26px 0 24px;
+  }
+  .boot-bar {
+    height: 22px;
+  }
+  .boot-screen__tagline {
+    margin-top: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boot-screen--exit {
+    animation: none;
+    opacity: 0;
+    transition: opacity 200ms linear;
+  }
+  .boot-screen__glow,
+  .boot-screen__grid,
+  .boot-pet .x100-pet__camera,
+  .boot-pet .x100-pet__eye,
+  .boot-pet--ready .x100-pet__camera {
+    animation: none;
+  }
+  .boot-bar__fill {
+    transition: none;
+  }
+}
+
+/* ── 自定义光标：Minecraft 钻石剑 ────────────────────────────────
+   光标图 32×32，剑尖朝左上。热点设在剑尖 (6, 2)，让剑尖对准实际点击位置。 */
+html {
+  cursor: url("/cursors/diamond-sword.png") 6 2, auto;
+}
+
+/* 可交互元素：换一把略微放大/更亮的钻石剑（同图，视觉保持一致） */
+a,
+button,
+[role="button"],
+input[type="submit"],
+input[type="button"],
+select,
+label[for],
+.clickable {
+  cursor: url("/cursors/diamond-sword.png") 6 2, pointer;
+}
+
+/* 文本输入框等需要 I 型光标的位置，保留系统默认，避免输入体验变差 */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="search"],
+input[type="number"],
+input[type="tel"],
+input[type="url"],
+textarea {
+  cursor: text;
+}
+
+/* ── 图片上变钻石镐 ──────────────────────────────────────────────
+   鼠标移到图片/照片上时，光标变成 Minecraft 钻石镐（镐头朝左上）。
+   热点设在镐头尖端 (4, 0)。 */
+img,
+.react-photo-album--photo,
+.option-wheel__item,
+.photo-scan,
+.next-js-img-wrapper {
+  cursor: url("/cursors/diamond-pickaxe.png") 4 0, pointer;
+}

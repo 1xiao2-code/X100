@@ -1,0 +1,132 @@
+/* X100 光线读数面板 + 六格时钟
+   共 129 行。
+   由 app/globals.css 按段拆出，加载顺序见 app/layout.tsx。 */
+
+/* ── X100 readout ─────────────────────────────────────────────────────
+   The typographic shell the desk camera's report is built from.
+
+   This used to be a full panel sitting in the hero. The camera in the corner
+   now owns that voice on every page, so what is left here is only the small
+   stack of text the card assembles — keeping the two from ever printing the
+   same sentence twice on one screen. */
+
+.x100-readout__row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.x100-readout__icon {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  color: var(--x100-tint);
+  transition: color 600ms ease;
+}
+
+.x100-readout__icon svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.x100-readout__copy {
+  min-width: 0;
+}
+
+/* Chinese needs tighter tracking than uppercase Latin here: at 0.22em the four
+   characters of 午后烈光 read as four separate words instead of one label.
+   像素风：kicker 用像素字体（英文/数字走 Silkscreen，中文回退系统字），
+   note 保持可读，但统一走像素字族的字距与硬边感。 */
+.x100-readout__kicker {
+  font-family: var(--font-pixel), var(--font-inter), sans-serif;
+  font-size: 10.5px;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 0.16em;
+  color: hsl(0 0% 100% / 0.58);
+  text-transform: uppercase;
+}
+
+.x100-readout__note {
+  margin-top: 0.2rem;
+  font-family: var(--font-pixel), var(--font-inter), sans-serif;
+  font-size: 12px;
+  line-height: 1.6;
+  letter-spacing: 0.06em;
+  color: hsl(0 0% 100% / 0.94);
+  text-wrap: pretty;
+}
+
+/* ── the six-slot clock ── */
+
+.x100-clock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0 0 0 0.1rem;
+  border: 0;
+  min-width: 0;
+}
+
+.x100-clock__cell {
+  display: block;
+  line-height: 0;
+}
+
+/* Visually hidden but still checked-able, so `input:checked + label` works. */
+.x100-clock__radio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.x100-clock__dot {
+  display: block;
+  color: hsl(0 0% 100%);
+  opacity: 0.24;
+  cursor: default;
+  transition: opacity 500ms ease, transform 500ms ease;
+}
+
+.x100-clock__dot circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  /* Twelve ticks around a 360-unit path: reads as an aperture scale. */
+  stroke-dasharray: 18 12;
+  stroke-dashoffset: 0;
+}
+
+.x100-clock__radio:checked + .x100-clock__dot {
+  opacity: 1;
+  transform: scale(1.2);
+}
+
+.x100-clock__radio:checked + .x100-clock__dot circle {
+  stroke: var(--x100-tint);
+  animation: x100-clock-ring 7s linear infinite;
+}
+
+@keyframes x100-clock-ring {
+  to {
+    stroke-dashoffset: -360;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .x100-clock__radio:checked + .x100-clock__dot circle {
+    animation: none;
+  }
+}

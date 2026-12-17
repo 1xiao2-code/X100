@@ -1,0 +1,240 @@
+/* 站点基础层：图片像素化、通用动效、字体、头部与按钮
+   共 240 行。
+   由 app/globals.css 按段拆出，加载顺序见 app/layout.tsx。 */
+
+/* 1. 像素采样 + 复古镜头色调 */
+img {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  /* 提对比 + 微降饱和 + 轻微青色偏移，让真实照片偏冷调、贴近霓虹赛博氛围 */
+  filter: contrast(1.12) saturate(0.82) hue-rotate(-6deg) brightness(1.02);
+}
+
+/* 暗色模式下照片加一层霓虹微光，压进主题氛围 */
+.dark img {
+  filter: contrast(1.15) saturate(0.78) hue-rotate(-8deg) brightness(0.94);
+}
+
+/* 2. 照片容器圆角全部归零（像素风直角）——
+   覆盖各组件 rounded-* 的默认值 */
+.react-photo-album--photo,
+.react-photo-album--image,
+.next-js-img-wrapper {
+  border-radius: 0 !important;
+}
+
+/* 3. 相册照片的霓虹描边 + 发光，现在写在 components/photo-gallery.tsx 的
+   AlbumPhotoCell 上。原因是 v3 的自定义 render 会整个替换掉
+   .react-photo-album--photo 节点，挂在这里的边框根本不会生效
+   （而且 v2 时代的 --photo-container 类名在 v3 里已不存在）。 */
+
+/* 弧形照片条（OptionWheel）的缩略图也统一加霓虹描边 + 直角 */
+.option-wheel__item {
+  border: 2px solid hsl(var(--neon) / 0.4);
+  box-shadow: 0 0 10px -3px hsl(var(--neon) / 0.45);
+}
+.option-wheel__item--selected {
+  border-color: hsl(var(--neon) / 0.8);
+  box-shadow: 0 0 16px -3px hsl(var(--neon) / 0.75);
+}
+
+/* 4. 照片上的扫描线覆盖层：给任何 .photo-scan 容器加 ::after 扫描线 */
+.photo-scan {
+  position: relative;
+}
+.photo-scan::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 3px,
+    hsl(var(--neon) / 0.09) 3px,
+    hsl(var(--neon) / 0.09) 4px
+  );
+}
+
+/* Add some spacing for the fixed header */
+main {
+  padding-top: 0;
+  /* 相对定位：只作为点击顿帧时 left/top 震屏的基准，不改变 fixed 子元素的定位 */
+  position: relative;
+}
+
+/* Animation utilities */
+.fade-in {
+  animation: fadeIn 0.5s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Smooth transitions for theme changes */
+.transition-theme {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+/* Header height */
+.header-height {
+  height: 60px;
+  max-width: 1440px;
+  margin-left: auto;
+  margin-right: auto;
+  
+  border-radius: 0;
+}
+
+/* Button hover icon animation */
+.btn-icon {
+  opacity: 0;
+  transform: translateX(-10px);
+  width: 0;
+  transition: all 0.3s ease;
+}
+
+.btn:hover .btn-icon {
+  opacity: 1;
+  transform: translateX(0);
+  width: auto;
+  margin-left: 0.5rem;
+}
+
+/* Sound muting */
+body.sounds-muted a {
+  /* This class is added when sounds are muted */
+  pointer-events: auto;
+}
+
+.react-photo-album--image {
+  border-radius: 0 !important;
+  object-fit: cover !important;
+}
+
+/* Shadow utilities 的 .shadow-soft 定义在 app/globals.css：
+   .card 里有一句 @apply shadow-soft，而 Tailwind 是逐文件编译的，
+   跨文件的自定义类在 @apply 里看不到。 */
+
+/* Font family */
+@font-face {
+  font-family: "Old London";
+  src: url("/fonts/Old London Font.woff") format("woff");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+         }
+
+/* 标题统一使用精品点阵体 9×9（与正文一致），不再强制 Old London 哥特体。
+   精品点阵体是 9×9 网格点阵，只有当字号是 9 的整数倍时，每个点阵单元才能
+   对齐到整数像素，呈现清晰的方块点阵；否则会被抗锯齿抹平，看起来像普通字体。
+   所以这里把标题字号统一 snap 到 9 的倍数（27/36/45/54/63/72），
+   用 !important 覆盖组件的 text-* 字号类，保证所有标题都呈现点阵效果。 */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-boutique), var(--font-pixel), var(--font-inter), sans-serif;
+  font-weight: 400;
+  font-style: normal;
+  /* 点阵字需要 0 字距，任何 em 字距都会让点阵单元偏移到亚像素位置而发糊 */
+  letter-spacing: 0 !important;
+}
+
+h1 {
+  font-size: 54px !important;
+}
+h2 {
+  font-size: 45px !important;
+}
+h3 {
+  font-size: 36px !important;
+}
+h4 {
+  font-size: 27px !important;
+}
+h5,
+h6 {
+  font-size: 18px !important;
+}
+
+/* 移动端标题字号仍保持 9 的倍数，整体降一档，避免溢出 */
+@media (max-width: 768px) {
+  h1 {
+    font-size: 36px !important;
+  }
+  h2 {
+    font-size: 27px !important;
+  }
+  h3 {
+    font-size: 27px !important;
+  }
+  h4 {
+    font-size: 18px !important;
+  }
+  h5,
+  h6 {
+    font-size: 18px !important;
+  }
+}
+
+/* Font family */
+.font-old-london {
+  font-family: var(--font-old-london);
+}
+
+/* Dynamic frame layout */
+@media (max-width: 768px) {
+  .dynamic-frame-layout {
+    grid-template-columns: repeat(1, 1fr) !important;
+  }
+}
+
+/* Hide scrollbar */
+body {
+  overflow-x: hidden;
+  font-size: 1.125rem;
+}
+
+/* html,
+body {
+  overflow-x: hidden;
+}
+
+body {
+  position: relative
+} */
+
+/* Hide toggle container on mobile */
+@media (max-width: 768px) {
+  .toggle-container {
+    display: none !important;
+  }
+}
+
+/* Hide toggle container on mobile */
+@media (max-width: 768px) {
+  #introduction {
+    padding-top: 0px !important;
+    padding-bottom: 0px !important;
+    margin-bottom: 0px !important;
+  }
+}
+
+/* Force immediate theme changes */
+@media (prefers-color-scheme: dark) {
+  html[data-theme="dark"] {
+    color-scheme: dark;
+  }
+}

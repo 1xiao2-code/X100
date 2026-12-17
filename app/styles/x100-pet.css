@@ -1,0 +1,480 @@
+/* X100 桌宠：机身、瞳孔、表情、小脚、行走与卖萌动作、读数卡片
+   共 477 行。
+   由 app/globals.css 按段拆出，加载顺序见 app/layout.tsx。 */
+
+/* ── X100 desk camera ─────────────────────────────────────────────────
+   The companion that outlives the hero readout. It is built to be still:
+   no idle loop, no breathing, no constant motion. What it does have is an
+   eye that tracks the cursor, a lens ring that ticks round when the hour
+   turns over, and a shutter you can press.
+
+   Every animation here therefore has an event behind it. Anything that ran
+   on a permanent loop would be read as background within seconds — which
+   is the opposite of what a pet needs to be. */
+
+.x100-pet {
+  --x100-tint: #7df9ff;
+  /* 桌宠边长。JS 里的 SIZE_DESKTOP / SIZE_MOBILE 必须跟这里一致，
+     否则拖拽边界和实际尺寸会对不上。 */
+  --pet-size: 72px;
+  position: fixed;
+  right: 28px;
+  bottom: 28px;
+  z-index: 60;
+  width: var(--pet-size);
+  height: var(--pet-size);
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+
+.x100-pet[data-ready="true"] {
+  opacity: 1;
+}
+
+.x100-pet__body {
+  --pupil-x: 0px;
+  --pupil-y: 0px;
+  --lean: 0deg;
+  display: block;
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  transform: rotate(var(--lean));
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+  filter: drop-shadow(0 10px 20px hsl(0 0% 0% / 0.32));
+  /* 像素化：硬边缘渲染，让方块点阵有颗粒感 */
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  /* 常驻呼吸浮动：很慢，几乎察觉不到，只是让它不像贴纸 */
+  animation: x100-pet-breathe 3.6s ease-in-out infinite;
+}
+
+@keyframes x100-pet-breathe {
+  0%,
+  100% {
+    transform: rotate(var(--lean)) translateY(0);
+  }
+  50% {
+    transform: rotate(var(--lean)) translateY(-2.5px);
+  }
+}
+
+.x100-pet__body:hover {
+  filter: drop-shadow(0 12px 24px hsl(0 0% 0% / 0.42));
+}
+
+.x100-pet[data-dragging="true"] .x100-pet__body {
+  cursor: grabbing;
+  transition: none;
+}
+
+.x100-pet__body:focus-visible {
+  outline: 2px solid var(--x100-tint);
+  outline-offset: 5px;
+  border-radius: 10px;
+}
+
+.x100-pet__body svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.x100-pet__camera {
+  transform-box: fill-box;
+  transform-origin: 50% 60%;
+}
+
+.x100-pet[data-alert="true"] .x100-pet__camera {
+  animation: x100-pet-wobble 620ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes x100-pet-wobble {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  28% {
+    transform: translateY(-3px);
+  }
+  58% {
+    transform: translateY(0.6px);
+  }
+}
+
+/* The aperture ring: still until the hour changes, then one tick round. */
+.x100-pet__ring {
+  fill: none;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.x100-pet[data-alert="true"] .x100-pet__ring {
+  animation: x100-pet-ring 760ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes x100-pet-ring {
+  0% {
+    transform: rotate(0deg);
+  }
+  55% {
+    transform: rotate(42deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+/* The eye. The pupil drifts toward the cursor — a trailing 420ms makes it
+   read as attention rather than as a cursor attachment. */
+.x100-pet__pupil {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: translate(var(--pupil-x), var(--pupil-y));
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.x100-pet__eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scaleY(1);
+  transition: transform 90ms ease-out;
+}
+
+.x100-pet__window-glow {
+  transition: fill-opacity 120ms ease;
+}
+
+.x100-pet[data-blink="true"] .x100-pet__eye {
+  transform: scaleY(0.12);
+}
+
+.x100-pet[data-blink="true"] .x100-pet__window-glow {
+  fill-opacity: 0;
+}
+
+/* ── 表情（眉毛 + 嘴巴）── */
+.x100-pet__face {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.x100-pet__brow,
+.x100-pet__mouth {
+  transition: opacity 120ms ease;
+}
+
+/* 惊讶（hop/shake 时）：眉毛抬起、嘴巴变 O 型 */
+.x100-pet[data-antic="hop"] .x100-pet__brow,
+.x100-pet[data-antic="shake"] .x100-pet__brow {
+  transform: translateY(-1.2px);
+}
+
+/* ── 像素小脚 ── */
+.x100-pet__feet {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.x100-pet__foot {
+  transform-box: fill-box;
+  transform-origin: top center;
+}
+
+/* 蹦跳时双脚交替抬起 */
+.x100-pet[data-antic="hop"] .x100-pet__foot--l {
+  animation: x100-pet-foot-l 520ms steps(2, end) infinite;
+}
+.x100-pet[data-antic="hop"] .x100-pet__foot--r {
+  animation: x100-pet-foot-r 520ms steps(2, end) infinite;
+}
+
+@keyframes x100-pet-foot-l {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes x100-pet-foot-r {
+  0%,
+  100% {
+    transform: translateY(-3px);
+  }
+  50% {
+    transform: translateY(0);
+  }
+}
+
+/* ── 方向键行走 ──
+   按住方向键时它沿地面走：身体小步颠簸、双脚交替、身体朝行进方向前倾。
+   颠簸刻意用 steps() 而不是缓动曲线——像素游戏的走感是「跳格」，
+   平滑的上下浮动一眼就会露馅，变成网页动效而不是游戏角色。 */
+
+.x100-pet__camera {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.x100-pet[data-walk="true"] .x100-pet__body {
+  animation: x100-pet-walk 220ms steps(2, end) infinite;
+}
+
+@keyframes x100-pet-walk {
+  0% {
+    transform: rotate(var(--lean)) translateY(0);
+  }
+  50% {
+    transform: rotate(var(--lean)) translateY(-3px);
+  }
+  100% {
+    transform: rotate(var(--lean)) translateY(0);
+  }
+}
+
+.x100-pet[data-walk="true"] .x100-pet__foot--l {
+  animation: x100-pet-foot-l 220ms steps(2, end) infinite;
+}
+
+.x100-pet[data-walk="true"] .x100-pet__foot--r {
+  animation: x100-pet-foot-r 220ms steps(2, end) infinite;
+}
+
+/* 走路时让出 camera 上的动画槽，否则会和随机卖萌的 keyframes 抢同一个
+   transform；前倾只做三四度，是「转身」在像素尺度的廉价替代。 */
+.x100-pet[data-walk="true"] .x100-pet__camera {
+  animation: none;
+}
+
+.x100-pet[data-walk="true"][data-facing="left"] .x100-pet__camera {
+  transform: rotate(-3.5deg) translateX(-1px);
+}
+
+.x100-pet[data-walk="true"][data-facing="right"] .x100-pet__camera {
+  transform: rotate(3.5deg) translateX(1px);
+}
+
+/* 悬停时露出的按键提示。像素字、硬边框，和读数卡同一套语言。 */
+.x100-pet__keys {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 12px);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 7px 3px;
+  background: hsl(232 40% 8% / 0.94);
+  border: 2px solid hsl(var(--neon) / 0.55);
+  font-family: var(--font-pixel), var(--font-inter), sans-serif;
+  font-size: 8px;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  color: hsl(0 0% 100% / 0.68);
+  opacity: 0;
+  transform: translateX(-50%) translateY(4px);
+  transition: opacity 180ms ease, transform 180ms ease;
+  pointer-events: none;
+}
+
+/* 第二行是右键入口，颜色压暗一档，不和主提示抢注意力 */
+.x100-pet__keys-arcade {
+  color: hsl(0 0% 100% / 0.42);
+}
+
+.x100-pet:hover .x100-pet__keys,
+.x100-pet[data-walk="true"] .x100-pet__keys {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* 读数卡展开时它没地方站，让位。 */
+.x100-pet[data-open="true"] .x100-pet__keys {
+  opacity: 0;
+}
+
+/* ── 随机卖萌动作 ──
+   wobble 歪头 / hop 蹦跳 / shake 左右抖 / lookaway 眼睛看向别处 */
+
+.x100-pet[data-antic="wobble"] .x100-pet__camera {
+  animation: x100-pet-antic-wobble 700ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes x100-pet-antic-wobble {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  30% {
+    transform: rotate(-9deg) translateY(-2px);
+  }
+  60% {
+    transform: rotate(7deg) translateY(1px);
+  }
+}
+
+.x100-pet[data-antic="hop"] .x100-pet__camera {
+  animation: x100-pet-antic-hop 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes x100-pet-antic-hop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  35% {
+    transform: translateY(-7px);
+  }
+  60% {
+    transform: translateY(0);
+  }
+  80% {
+    transform: translateY(-3px);
+  }
+}
+
+.x100-pet[data-antic="shake"] .x100-pet__camera {
+  animation: x100-pet-antic-shake 420ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+@keyframes x100-pet-antic-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-3px);
+  }
+  40% {
+    transform: translateX(3px);
+  }
+  60% {
+    transform: translateX(-2px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+
+/* lookaway：瞳孔暂时看向左上角，再回来 */
+.x100-pet[data-antic="lookaway"] .x100-pet__pupil {
+  transform: translate(-2.6px, -2.2px);
+}
+
+.x100-pet__flash {
+  pointer-events: none;
+  animation: x100-pet-flash 420ms ease-out forwards;
+}
+
+@keyframes x100-pet-flash {
+  0% {
+    opacity: 0.82;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ── the readout it unfolds when you press the shutter ── */
+
+.x100-pet__card {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 14px);
+  width: 268px;
+  padding: 0.55rem 0.7rem 0.5rem;
+  background: hsl(232 40% 8% / 0.96);
+  border: 2px solid hsl(var(--neon) / 0.5);
+  box-shadow: 0 0 20px -4px hsl(var(--neon) / 0.5), 0 20px 48px -22px hsl(0 0% 0% / 0.9);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: x100-pet-card-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes x100-pet-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.x100-pet__corner {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--x100-tint);
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.x100-pet__corner--tl {
+  top: 0;
+  left: 0;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.x100-pet__corner--br {
+  right: 0;
+  bottom: 0;
+  border-left: 0;
+  border-top: 0;
+}
+
+.x100-pet__hint {
+  margin-top: 0.45rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid hsl(0 0% 100% / 0.1);
+  font-family: var(--font-pixel), var(--font-inter), sans-serif;
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: hsl(0 0% 100% / 0.4);
+}
+
+/* Inside the card the scale needs to clear the note above it — the hero frame
+   has its own padding, this one does not. */
+.x100-pet__card .x100-clock {
+  justify-content: flex-start;
+  margin-top: 0.5rem;
+  padding-left: 2.35rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .x100-pet,
+  .x100-pet__body,
+  .x100-pet__pupil,
+  .x100-pet__eye {
+    transition: none;
+  }
+
+  .x100-pet__body,
+  .x100-pet[data-alert="true"] .x100-pet__camera,
+  .x100-pet[data-alert="true"] .x100-pet__ring,
+  .x100-pet[data-antic="wobble"] .x100-pet__camera,
+  .x100-pet[data-antic="hop"] .x100-pet__camera,
+  .x100-pet[data-antic="shake"] .x100-pet__camera,
+  .x100-pet[data-antic="hop"] .x100-pet__foot,
+  .x100-pet[data-walk="true"] .x100-pet__body,
+  .x100-pet[data-walk="true"] .x100-pet__foot--l,
+  .x100-pet[data-walk="true"] .x100-pet__foot--r,
+  .x100-pet__card {
+    animation: none;
+  }
+}
+
+/* On a black page the card's edge is swallowed; the hero frame hit
+   the same problem and got the same fix. */
+.dark .x100-pet__card {
+  background: hsl(232 40% 8% / 0.97);
+  border-color: hsl(var(--neon) / 0.6);
+}

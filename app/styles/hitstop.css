@@ -1,0 +1,47 @@
+/* 顿帧（80ms 冻结）+ 硬切白闪层 + 像素冲击屑
+   由 app/globals.css 按段拆出，加载顺序见 app/layout.tsx。 */
+
+/* 冻结期间，页面上所有 CSS 动画停在当前帧（含伪元素）。
+   只冻结 animation，不碰 transition —— 状态切换照常完成。 */
+html.x100-hitstop *,
+html.x100-hitstop *::before,
+html.x100-hitstop *::after {
+  animation-play-state: paused !important;
+}
+
+/* 白闪层：常驻 DOM、默认透明，由 components/hit-stop.tsx 用 WAAPI
+   驱动 opacity（WAAPI 不受上面 animation-play-state 的冻结影响）。
+   暗色主题纯白；亮色主题用深墨色（白底上的白闪看不出来）。 */
+.x100-hitflash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  background: hsl(var(--foreground));
+  opacity: 0;
+  will-change: opacity;
+}
+
+html.dark .x100-hitflash {
+  background: #ffffff;
+}
+
+/* 像素冲击屑：点击点迸出的方块 / 方框环，位置与动画由 JS 内联设置 */
+.x100-spark {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  will-change: transform, opacity;
+  image-rendering: pixelated;
+}
+
+.x100-spark--ring {
+  width: 16px;
+  height: 16px;
+  background: transparent;
+  border: 3px solid #ffffff;
+  box-shadow:
+    0 0 0 1px #22d3ee,
+    0 0 12px rgb(34 211 238 / 0.85);
+  transform: translate(-50%, -50%);
+}

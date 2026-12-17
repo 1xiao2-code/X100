@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Menu, Search, X } from "lucide-react"
@@ -20,46 +20,33 @@ export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
   const [isVisible, setIsVisible] = useState(true)
-  const [lastScrollY, setLastScrollY] = useState(0)
+  // 上一帧的滚动位置只用来判断方向，不该触发渲染。
+  // 之前把它放进 state 并写进 effect 依赖，结果是每滚动一像素就
+  // 拆掉并重绑一次 scroll 监听——滚一屏能重建上百次。
+  const lastScrollY = useRef(0)
   const pathname = usePathname()
   const { openSearch } = useSearch()
 
   useEffect(() => {
     const handleScroll = () => {
       const currentScrollY = window.scrollY
-      const isMobile = window.innerWidth < 768 // Check if device is mobile
-      
-      // Update scrolled state
-      if (currentScrollY > 10) {
-        setIsScrolled(true)
-      } else {
-        setIsScrolled(false)
-      }
+      const isMobile = window.innerWidth < 768
 
-      // Handle header visibility - only hide after 20px scroll on mobile
+      setIsScrolled(currentScrollY > 10)
+
       if (isMobile) {
-        if (currentScrollY > 20 && currentScrollY > lastScrollY) {
-          // Scrolling down and past 20px
-          setIsVisible(false)
-        } else {
-          // Scrolling up or before 20px
-          setIsVisible(true)
-        }
+        // 手机上留 20px 缓冲：顶部轻微回弹不该让头部闪一下
+        setIsVisible(!(currentScrollY > 20 && currentScrollY > lastScrollY.current))
       } else {
-        // Desktop behavior
-        if (currentScrollY > lastScrollY) {
-          setIsVisible(false)
-        } else {
-          setIsVisible(true)
-        }
+        setIsVisible(currentScrollY <= lastScrollY.current)
       }
 
-      setLastScrollY(currentScrollY)
+      lastScrollY.current = currentScrollY
     }
 
-    window.addEventListener("scroll", handleScroll)
+    window.addEventListener("scroll", handleScroll, { passive: true })
     return () => window.removeEventListener("scroll", handleScroll)
-  }, [lastScrollY])
+  }, [])
 
   return (
     <header
@@ -74,9 +61,7 @@ export default function Header() {
             {/* <Logo /> */}
             <Link
               href="/"
-              className={`font-pixel p-3 text-xl tracking-widest duration-300 w-16 h-10 flex items-center justify-center bg-background/90 text-neon transition-colors border-2 border-neon shadow-[0_0_12px_-2px_hsl(var(--neon)/0.7)] ${
-                isScrolled || pathname !== "/" ? "text-neon" : "text-neon"
-              }`}
+              className="font-pixel p-3 text-xl tracking-widest duration-300 w-16 h-10 flex items-center justify-center bg-background/90 text-neon transition-colors border-2 border-neon shadow-[0_0_12px_-2px_hsl(var(--neon)/0.7)]"
             >
               X100
             </Link>
@@ -120,11 +105,11 @@ export default function Header() {
           </div>
 
           {/* Mobile menu button */}
-          <div className="md:hidden duration-300w-10 h-10 flex items-center justify-center rounded-full bg-background text-primary transition-colors">
+          <div className="md:hidden duration-300 w-10 h-10 flex items-center justify-center rounded-full bg-background text-primary transition-colors">
             <motion.button
               whileTap={{ scale: 0.95 }}
               type="button"
-              className={`${isScrolled || pathname !== "/" ? "text-primary" : "text-primary"} p-2`}
+              className="p-2 text-primary"
               onClick={() => setIsMenuOpen(true)}
             >
               <span className="sr-only">打开菜单</span>

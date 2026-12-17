@@ -1,7 +1,20 @@
 import type { Metadata, Viewport } from "next"
 import { Inter, Silkscreen } from "next/font/google"
 import localFont from "next/font/local"
+// 全局样式入口：globals.css 只放 Tailwind 指令、设计令牌和 @layer 基础层，
+// 其余按模块拆到 app/styles/。这里的顺序就是层叠顺序，别随意调换。
 import "./globals.css"
+import "./styles/site.css"
+import "./styles/react-bits.css"
+import "./styles/x100-readout.css"
+import "./styles/x100-pet.css"
+import "./styles/boot.css"
+import "./styles/background.css"
+import "./styles/audio.css"
+import "./styles/hitstop.css"
+import "./styles/arcade.css"
+import "./styles/mobile.css"
+import "./styles/search.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import Header from "@/components/header"
 import Footer from "@/components/footer"
@@ -10,6 +23,9 @@ import SafariThemeColor from "@/components/safari-theme-color"
 import X100CameraPet from "@/components/x100-camera-pet"
 import ContraArcade from "@/components/arcade/contra-arcade"
 import BootScreen from "@/components/boot-screen"
+import PixelBackground from "@/components/pixel-background"
+import ChiptuneBgm from "@/components/chiptune-bgm"
+import HitStop from "@/components/hit-stop"
 import SearchProvider from "@/components/search/search-provider"
 
 const inter = Inter({
@@ -94,10 +110,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="zh-CN" className={`${inter.variable} ${silkscreen.variable} ${boutiqueBitmap.variable}`} suppressHydrationWarning>
       <body>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+          {/* 全站动态背景（像素星点 + 呼吸网格）垫在最底层 */}
+          <PixelBackground />
           {/* 搜索弹层挂在这里而不是 Header 内部：Header 有 translate 变换，
               会把 fixed 子元素一起带走。Provider 同时负责 Ctrl+K / 斜杠 快捷键。 */}
           <SearchProvider>
             <BootScreen />
+            <HitStop />
+            <ChiptuneBgm />
             <SafariThemeColor />
             <SoundEffects />
             <Header />
